@@ -1,7 +1,6 @@
 "use client";
 
-import { LogOut, Menu, Moon, Sun } from "lucide-react";
-import Link from "next/link";
+import { LogOut, Moon, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -9,14 +8,12 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
-import type { NavItem } from "./nav-links";
 
 export function initials(name: string, email: string) {
   const source = name.trim() || email;
@@ -29,10 +26,10 @@ type Props = {
   email: string;
   image: string | null;
   roleLabel: string;
-  nav: NavItem[];
 };
 
-export function UserMenu({ name, email, image, roleLabel, nav }: Props) {
+/** Account and settings only; navigation is in the header on desktop and the tab bar on phones. */
+export function UserMenu({ name, email, image, roleLabel }: Props) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === "dark";
@@ -46,11 +43,10 @@ export function UserMenu({ name, email, image, roleLabel, nav }: Props) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-10 gap-2 px-1.5 md:pr-3" aria-label="Open account menu">
-          <Menu className="md:hidden" />
-          <Avatar className="size-8">
+        <Button variant="ghost" className="h-11 gap-2 px-0.5 text-foreground md:pr-3" aria-label="Open account menu">
+          <Avatar className="size-10">
             {image ? <AvatarImage src={image} alt="" /> : null}
-            <AvatarFallback className="bg-secondary text-xs font-semibold text-secondary-foreground">
+            <AvatarFallback className="bg-secondary text-sm font-semibold text-secondary-foreground">
               {initials(name, email)}
             </AvatarFallback>
           </Avatar>
@@ -65,21 +61,6 @@ export function UserMenu({ name, email, image, roleLabel, nav }: Props) {
             {roleLabel}
           </div>
         </DropdownMenuLabel>
-        {nav.length > 0 && (
-          <>
-            <DropdownMenuSeparator className="md:hidden" />
-            <DropdownMenuGroup className="md:hidden">
-              {nav.map((item) => (
-                <DropdownMenuItem key={item.href} asChild>
-                  <Link href={item.href}>
-                    {item.label}
-                    {item.badge ? <span className="ml-auto text-xs font-semibold">{item.badge}</span> : null}
-                  </Link>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuGroup>
-          </>
-        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => setTheme(dark ? "light" : "dark")}>
           {dark ? <Sun /> : <Moon />}
