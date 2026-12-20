@@ -22,7 +22,7 @@ export function FeedbackForm({ matchId, mentorName }: { matchId: string; mentorN
         <legend className="mb-2 text-sm font-semibold">How helpful was {mentorName}?</legend>
         <div className="flex items-center gap-1" onMouseLeave={() => setHover(0)}>
           {[1, 2, 3, 4, 5].map((n) => (
-            <label key={n} className="cursor-pointer rounded-md p-1 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
+            <label key={n} className="cursor-pointer rounded-md p-1.5 has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
               <input
                 type="radio"
                 name="rating"
