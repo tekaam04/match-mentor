@@ -2,7 +2,7 @@
 
 A mentorship matching app for a 345+ member university-applications community. Students request help (SAT, essays, recommendation letters, financial aid, visas and more), mentors respond, and organizers make and track matches.
 
-See [PLAN.md](PLAN.md) for the 5-day build plan and [DEPLOY.md](DEPLOY.md) for going live.
+Live at [s2stigraymentors.com](https://www.s2stigraymentors.com). The steps below are for running your own copy locally.
 
 ## Stack
 
@@ -59,7 +59,7 @@ A small FastAPI service in [`s2s_analytics/`](s2s_analytics/) does the number cr
 | `GET /api/analytics/health` | Monitoring | Liveness check |
 
 How it fits together:
-- **Deployment.** On Vercel, each file in [`api/analytics/`](api/analytics/) becomes a Python serverless function on the same domain as the app. Locally, run it with `npm run analytics:dev`.
+- **Running it.** Locally, start it with `npm run analytics:dev`. In production, each file in [`api/analytics/`](api/analytics/) runs as a Python serverless function on the same domain as the app.
 - **Auth.** Every call carries a token derived from `BETTER_AUTH_SECRET` with HMAC-SHA256, so no extra secret is needed and outside callers get `401`.
 - **Privacy.** Only opaque IDs, topics, timestamps and statuses are sent. Names, emails and feedback comments stay in the Next.js app.
 - **Resilience.** If the service is missing, slow (3 s timeout) or returns something unexpected, scoring falls back to the identical TypeScript rules in `src/lib/match-score.ts`, and the topic table and CSV button are hidden.
@@ -111,7 +111,7 @@ The Google button appears only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET
 | `npm run db:migrate` | Create/apply a migration after editing `prisma/schema.prisma` |
 | `npm run db:seed` | Re-run the seed (idempotent) |
 | `npm run db:reset` | Drop, re-migrate and re-seed the dev database |
-| `npm run vercel-build` | What Vercel runs: migrate, seed (no demo data in production), build |
+| `npm run build` / `npm start` | Production build and server |
 
 ## Project layout
 

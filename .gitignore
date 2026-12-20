@@ -51,3 +51,12 @@ next-env.d.ts
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# personal notes and AI-agent files (kept locally, not part of the project)
+# next dev regenerates AGENTS.md on every start
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+PLAN.md
+DEPLOY.md
