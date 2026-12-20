@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { FormError, SubmitButton, TextAreaField } from "@/components/forms/fields";
+import { StickyActions } from "@/components/forms/sticky-actions";
 import { useFormAction } from "@/components/forms/use-form-action";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,7 +36,7 @@ export function ResponsePanel({ requestId, isOpen, atCapacity, current }: Props)
   if (current) {
     const interested = current.kind === "interested";
     return (
-      <Card className={interested ? "border-success/40 bg-success/5" : undefined}>
+      <Card className={interested ? "border-success/40 bg-success-tint" : undefined}>
         <CardContent className="space-y-4">
           <div className="flex items-start gap-3">
             {interested ? (
@@ -52,7 +53,7 @@ export function ResponsePanel({ requestId, isOpen, atCapacity, current }: Props)
                     : "This request is no longer open."
                   : "It's hidden from your feed."}
               </p>
-              {current.note && <p className="mt-3 rounded-lg bg-card p-3 text-sm italic">“{current.note}”</p>}
+              {current.note && <p className="mt-3 rounded-md bg-card p-3 text-sm">“{current.note}”</p>}
             </div>
           </div>
           {isOpen && (
@@ -68,10 +69,10 @@ export function ResponsePanel({ requestId, isOpen, atCapacity, current }: Props)
   if (!isOpen) return null;
 
   return (
-    <Card className="border-primary/30">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 font-heading text-lg">
-          <HeartHandshake className="size-5 text-primary" />
+    <Card className="max-md:border-0 max-md:bg-transparent max-md:py-0 max-md:[--card-spacing:0] md:border-primary">
+      <CardHeader className="max-md:sr-only">
+        <CardTitle className="flex items-center gap-2 font-heading text-lg font-semibold">
+          <HeartHandshake className="size-5 text-secondary-foreground" />
           Can you help?
         </CardTitle>
       </CardHeader>
@@ -88,11 +89,14 @@ export function ResponsePanel({ requestId, isOpen, atCapacity, current }: Props)
             error={fieldError("note")}
           />
           {atCapacity && (
-            <p className="text-sm text-muted-foreground">
+            <p className="rounded-md bg-warning-tint p-3 text-sm text-warning">
               You’re at your active-match limit. Raise it in your profile to offer help.
             </p>
           )}
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <StickyActions className="*:first:flex-none md:flex-row-reverse md:justify-start">
+            <Button type="submit" name="kind" value="passed" variant="ghost" size="lg" disabled={pending} className="md:h-11">
+              Not for me
+            </Button>
             <SubmitButton
               pending={pending}
               pendingLabel="Sending…"
@@ -100,14 +104,11 @@ export function ResponsePanel({ requestId, isOpen, atCapacity, current }: Props)
               value="interested"
               size="lg"
               disabled={atCapacity || pending}
-              className="sm:flex-1"
+              className="md:h-11"
             >
               I can help
             </SubmitButton>
-            <Button type="submit" name="kind" value="passed" variant="secondary" size="lg" disabled={pending}>
-              Not for me
-            </Button>
-          </div>
+          </StickyActions>
         </form>
       </CardContent>
     </Card>

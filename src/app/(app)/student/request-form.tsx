@@ -1,6 +1,7 @@
 "use client";
 
 import { FormError, RadioCards, SelectField, SubmitButton, TextAreaField, TextField } from "@/components/forms/fields";
+import { StickyActions } from "@/components/forms/sticky-actions";
 import type { TopicOption } from "@/components/forms/profile-fields";
 import { useFormAction } from "@/components/forms/use-form-action";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,7 @@ export function RequestForm({
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <Card>
+    <Card className="max-md:border-0 max-md:bg-transparent max-md:py-0 max-md:[--card-spacing:0]">
       <CardContent>
         <form onSubmit={onSubmit} className="space-y-7" noValidate>
           <FormError message={formError} />
@@ -119,14 +120,14 @@ export function RequestForm({
             defaultValue={defaults.availability}
             error={fieldError("availability")}
           />
-          <div className="flex flex-col-reverse gap-2 border-t pt-6 sm:flex-row sm:justify-end">
-            <Button variant="ghost" size="lg" asChild>
+          <StickyActions className="*:first:flex-none">
+            <Button variant="ghost" size="lg" asChild className="md:h-11">
               <Link href={cancelHref}>Cancel</Link>
             </Button>
-            <SubmitButton pending={pending} size="lg">
+            <SubmitButton pending={pending} size="lg" className="md:h-11">
               {submitLabel}
             </SubmitButton>
-          </div>
+          </StickyActions>
         </form>
       </CardContent>
     </Card>
