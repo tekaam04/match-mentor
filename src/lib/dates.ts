@@ -49,9 +49,14 @@ export function isDeadlinePassed(deadline: Date | null | undefined, now = new Da
   return deadline ? daysUntilDeadline(deadline, now, timeZone) < 0 : false;
 }
 
-/** A deadline's calendar date, e.g. "Dec 5, 2026". The same day for every viewer. */
-export function formatDeadlineDate(deadline: Date) {
-  return deadline.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+/** A deadline's calendar date, e.g. "Dec 5, 2026" (or "Dec 5"). The same day for every viewer. */
+export function formatDeadlineDate(deadline: Date, { year = true }: { year?: boolean } = {}) {
+  return deadline.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: year ? "numeric" : undefined,
+    timeZone: "UTC",
+  });
 }
 
 /** A moment's date in the viewer's zone, e.g. "Dec 19, 2026". */

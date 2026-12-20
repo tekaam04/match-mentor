@@ -37,7 +37,9 @@ export function CancelRequestButton({ id }: { id: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="secondary">Cancel request</Button>
+        <Button variant="danger" size="lg" className="w-full sm:w-auto">
+          Cancel request
+        </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

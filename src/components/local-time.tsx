@@ -55,30 +55,43 @@ const DEADLINE_TONE = {
 } as const;
 
 /**
- * A deadline as the viewer reads it: "in 12 days", "5 days left", "Due today" or
- * "Deadline passed". `withDate` adds the calendar date: "Dec 5, 2026 · in 12 days".
+ * A deadline as the viewer reads it.
+ * - default: "Deadline in 12 days", "5 days left", "Due today", "Deadline passed"
+ * - `withDate`: "Dec 5, 2026 · in 12 days"
+ * - `card`: a quiet list line, "Deadline Dec 25 · 5 days left", or for a passed
+ *   deadline "Deadline was Dec 5 · update or close it"
  */
 export function DeadlineText({
   deadline,
   withDate = false,
+  card = false,
   prefix = "Deadline",
   className,
 }: {
   deadline: Date;
   withDate?: boolean;
+  card?: boolean;
   /** Put before the relative part when it doesn't already say "deadline", e.g. "Deadline in 12 days". */
   prefix?: string;
   className?: string;
 }) {
   const timeZone = useTimeZone();
   const info = describeDeadline(deadline, new Date(), timeZone);
-  const relative = info.state === "later" && prefix ? `${prefix} ${info.label}` : info.label;
+  let text: string;
+  if (card) {
+    const day = formatDeadlineDate(deadline, { year: false });
+    text = info.state === "passed" ? `Deadline was ${day} · update or close it` : `Deadline ${day} · ${info.label}`;
+  } else if (withDate) {
+    text = `${formatDeadlineDate(deadline)} · ${info.label}`;
+  } else {
+    text = info.state === "later" && prefix ? `${prefix} ${info.label}` : info.label;
+  }
   return (
     <time
       dateTime={deadline.toISOString().slice(0, 10)}
-      className={cn(info.state !== "later" && "font-semibold", DEADLINE_TONE[info.state], className)}
+      className={cn(!card && info.state !== "later" && "font-semibold", !card && DEADLINE_TONE[info.state], className)}
     >
-      {withDate ? `${formatDeadlineDate(deadline)} · ${info.label}` : relative}
+      {text}
     </time>
   );
 }
