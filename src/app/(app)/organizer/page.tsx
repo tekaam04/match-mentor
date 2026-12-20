@@ -1,24 +1,14 @@
-import {
-  AlertTriangle,
-  ArrowRight,
-  Clock,
-  Download,
-  GraduationCap,
-  HeartHandshake,
-  Inbox,
-  Link2,
-  UserCheck,
-} from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, Download, UserCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { LocalDate } from "@/components/local-time";
 import { PageHeader, PageSkeleton } from "@/components/page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CurrentUser } from "@/lib/dal";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/dal";
-import { daysBetween, formatDuration, formatPercent } from "@/lib/stats";
+import { formatDuration, formatPercent } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { analyticsEnabled, getTopicBreakdown } from "@/server/analytics";
 import { getAttentionItems, getDashboardMetrics, STALE_AFTER_DAYS } from "@/server/metrics";
@@ -33,192 +23,226 @@ export default function OrganizerHome() {
   );
 }
 
+/**
+ * O1: what needs the organizer first ("Needs you now", one primary action), then
+ * four headline numbers. The rest of the pilot numbers sit below (audit #6, #5).
+ */
 async function OrganizerHomeContent() {
   const user = await requireRole("organizer");
   const now = new Date();
   const [m, attention] = await Promise.all([getDashboardMetrics(user, now), getAttentionItems(user, now)]);
   const finished = m.completedMatches + m.endedMatches + m.staleMatches;
+  const utilization = m.mentorUtilization ?? 0;
 
-  const outcomes = [
+  const todo: Todo[] = [];
+  if (m.openRequests > 0) {
+    const waited = attention.waitingRequests.length;
+    todo.push({
+      icon: <AlertCircle />,
+      tone: "warning",
+      title: `${m.openRequests} request${m.openRequests === 1 ? " needs" : "s need"} a match`,
+      detail: [
+        m.openWithoutOffers > 0 && `${m.openWithoutOffers} with no offers yet`,
+        waited > 0 && `${waited} waiting 3+ days`,
+      ]
+        .filter(Boolean)
+        .join(" · ") || "Mentors have offered on all of them",
+      href: "/organizer/requests",
+      action: "Review requests",
+    });
+  }
+  if (m.pendingMentors > 0) {
+    todo.push({
+      icon: <UserCheck />,
+      tone: "primary",
+      title: `${m.pendingMentors} mentor${m.pendingMentors === 1 ? "" : "s"} waiting for approval`,
+      detail: "Approve them so they can start helping",
+      href: "/organizer/mentors",
+      action: "Review",
+    });
+  }
+  if (attention.staleMatches.length > 0) {
+    const [first] = attention.staleMatches;
+    const n = attention.staleMatches.length;
+    todo.push({
+      icon: <Clock />,
+      tone: "neutral",
+      title: `${n} match${n === 1 ? " has" : "es have"} had no update for ${STALE_AFTER_DAYS}+ days`,
+      detail: `${first.request.student.name.split(" ")[0]} & ${first.mentor.name.split(" ")[0]} · ${first.request.title}`,
+      href: n === 1 ? `/matches/${first.id}` : "/organizer/requests?tab=active",
+      action: "Check in",
+    });
+  }
+
+  const headline = [
+    {
+      label: "Open requests",
+      value: m.openRequests,
+      note: m.openWithoutOffers ? `${m.openWithoutOffers} with no offers yet` : "All have offers",
+      href: "/organizer/requests",
+    },
+    {
+      label: "Active matches",
+      value: m.activeMatches,
+      note: m.staleMatches ? `${m.staleMatches} quiet for ${STALE_AFTER_DAYS}+ days` : "None are quiet",
+      href: "/organizer/requests?tab=active",
+    },
+    {
+      label: "Median time to match",
+      value: formatDuration(m.medianDaysToMatch),
+      note: "From posted to matched",
+    },
+    {
+      label: "Approved mentors",
+      value: m.approvedMentors,
+      note: `${formatPercent(m.mentorUtilization)} of their spots in use`,
+      href: "/organizer/mentors?status=approved",
+    },
+  ];
+
+  const more = [
     {
       label: "Match completion rate",
       value: formatPercent(m.completionRate),
       note: finished ? `${m.completedMatches} of ${finished} finished matches` : "No finished matches yet",
     },
-    { label: "Time to match", value: formatDuration(m.medianDaysToMatch), note: "Median, request posted → matched" },
-    { label: "Time to complete", value: formatDuration(m.medianDaysToComplete), note: "Median, matched → completed" },
+    { label: "Time to complete", value: formatDuration(m.medianDaysToComplete), note: "Median, matched to completed" },
     {
       label: "Student rating",
       value: m.averageRating === null ? "—" : `${m.averageRating.toFixed(1)} / 5`,
       note: `${m.ratingCount} rating${m.ratingCount === 1 ? "" : "s"}`,
     },
+    { label: "Students", value: m.students, note: "Signed up", href: "/organizer/people?role=student" },
   ];
-
-  const counts = [
-    { label: "Students", value: m.students, icon: <GraduationCap />, href: "/organizer/people?role=student" },
-    {
-      label: "Approved mentors",
-      value: m.approvedMentors,
-      icon: <HeartHandshake />,
-      href: "/organizer/mentors?status=approved",
-      note: m.pendingMentors ? `${m.pendingMentors} waiting for approval` : undefined,
-    },
-    {
-      label: "Need a match",
-      value: m.openRequests,
-      icon: <Inbox />,
-      href: "/organizer/requests",
-      note: `${m.openWithoutOffers} with no offers yet`,
-    },
-    {
-      label: "Active matches",
-      value: m.activeMatches,
-      icon: <Link2 />,
-      href: "/organizer/requests?tab=active",
-      note: m.staleMatches ? `${m.staleMatches} quiet for ${STALE_AFTER_DAYS}+ days` : undefined,
-      warn: m.staleMatches > 0,
-    },
-  ];
-
-  const utilization = m.mentorUtilization ?? 0;
 
   return (
-    <>
+    <div className="space-y-8">
       <PageHeader
         title={`Welcome back, ${user.name.split(" ")[0]}`}
-        description="How the pilot is going."
-        actions={
-          analyticsEnabled() && (
+        description={
+          <>
+            <LocalDate date={now} /> ·{" "}
+            {todo.length === 0 ? "nothing needs you right now" : `${todo.length} thing${todo.length === 1 ? "" : "s"} need you`}
+          </>
+        }
+      />
+
+      <section aria-labelledby="needs-you" className="-mt-2">
+        <h2 id="needs-you" className="sr-only">
+          Needs you now
+        </h2>
+        {todo.length === 0 ? (
+          <p className="flex items-center gap-3 rounded-lg border bg-card p-5 text-sm">
+            <CheckCircle2 className="size-5 text-success" />
+            Every request has a mentor and every match is moving. Nice.
+          </p>
+        ) : (
+          <ul className="divide-y rounded-lg border bg-card px-4 py-2 sm:px-6">
+            {todo.map((t, i) => (
+              <li key={t.title} className="flex flex-wrap items-center gap-4 py-4">
+                <span
+                  className={cn(
+                    "flex size-10 shrink-0 items-center justify-center rounded-full [&_svg]:size-5",
+                    t.tone === "warning" && "bg-warning-tint text-warning",
+                    t.tone === "primary" && "bg-secondary text-secondary-foreground",
+                    t.tone === "neutral" && "bg-muted text-muted-foreground",
+                  )}
+                >
+                  {t.icon}
+                </span>
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="font-semibold">{t.title}</p>
+                  <p className="text-muted-foreground">{t.detail}</p>
+                </div>
+                <Button asChild variant={i === 0 ? "primary" : "secondary"} className="w-full sm:w-auto">
+                  <Link href={t.href}>{t.action}</Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="numbers">
+        <h2 id="numbers" className="sr-only">
+          Headline numbers
+        </h2>
+        <NumberGrid items={headline} />
+      </section>
+
+      <section aria-labelledby="more" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2 id="more" className="font-heading text-lg font-semibold">
+              Pilot numbers
+            </h2>
+            <p className="text-sm text-muted-foreground">Outcomes so far, for reports.</p>
+          </div>
+          {analyticsEnabled() && (
             <Button asChild variant="secondary">
               <a href="/organizer/export" download>
                 <Download />
                 Export CSV
               </a>
             </Button>
-          )
-        }
-      />
-
-      {m.pendingMentors > 0 && (
-        <Link
-          href="/organizer/mentors"
-          className="mb-6 flex items-center gap-4 rounded-2xl border border-highlight/60 bg-highlight/15 p-4 transition-colors hover:bg-highlight/25"
-        >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-highlight text-highlight-foreground">
-            <UserCheck className="size-5" />
-          </span>
-          <span className="flex-1">
-            <span className="block font-semibold">
-              {m.pendingMentors} mentor{m.pendingMentors === 1 ? " is" : "s are"} waiting for approval
-            </span>
-            <span className="text-sm text-muted-foreground">Review their profiles so they can start helping.</span>
-          </span>
-          <ArrowRight className="size-5 text-muted-foreground" />
-        </Link>
-      )}
-
-      <section aria-labelledby="outcomes" className="mb-8">
-        <h2 id="outcomes" className="sr-only">
-          Outcomes
-        </h2>
-        <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {outcomes.map((o, i) => (
-            <Card key={o.label} className={i === 0 ? "border-primary/30 bg-secondary/40" : undefined}>
-              <CardContent>
-                <dt className="text-sm font-semibold text-muted-foreground">{o.label}</dt>
-                <dd className="mt-2 font-heading text-2xl font-semibold tabular-nums">{o.value}</dd>
-                <p className="mt-1 text-xs text-muted-foreground">{o.note}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </dl>
-      </section>
-
-      <section aria-labelledby="community" className="mb-8">
-        <h2 id="community" className="mb-3 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
-          Community
-        </h2>
-        <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {counts.map((s) => (
-            <Card key={s.label} className={cn("relative transition-shadow hover:shadow-md", s.warn && "border-warning/50")}>
-              <CardContent>
-                <Link href={s.href} className="absolute inset-0 rounded-xl" aria-label={s.label} />
-                <div className="flex items-center justify-between text-muted-foreground [&_svg]:size-5">
-                  <dt className="text-sm font-semibold">{s.label}</dt>
-                  {s.icon}
-                </div>
-                <dd className="mt-2 font-heading text-2xl font-semibold tabular-nums">{s.value}</dd>
-                {s.note && (
-                  <p className={cn("mt-1 text-xs text-muted-foreground", s.warn && "font-semibold text-highlight-foreground dark:text-warning")}>
-                    {s.note}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          ))}
-        </dl>
-        <Card className="mt-4">
-          <CardContent className="space-y-2">
-            <div className="flex items-baseline justify-between text-sm">
-              <span className="font-semibold">Mentor capacity in use</span>
-              <span className="tabular-nums text-muted-foreground">{formatPercent(m.mentorUtilization)}</span>
-            </div>
+          )}
+        </div>
+        <NumberGrid items={more} />
+        <div className="space-y-2 rounded-lg border bg-card p-5">
+          <div className="flex items-baseline justify-between text-sm">
+            <span className="font-semibold">Mentor capacity in use</span>
+            <span className="text-muted-foreground tabular-nums">{formatPercent(m.mentorUtilization)}</span>
+          </div>
+          <div
+            className="h-2.5 overflow-hidden rounded-full bg-muted"
+            role="meter"
+            aria-label="Mentor capacity in use"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(utilization * 100)}
+          >
             <div
-              className="h-2.5 overflow-hidden rounded-full bg-muted"
-              role="meter"
-              aria-label="Mentor capacity in use"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(utilization * 100)}
-            >
-              <div
-                className={cn("h-full rounded-full", utilization >= 0.85 ? "bg-warning" : "bg-primary")}
-                style={{ width: `${Math.min(100, utilization * 100)}%` }}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {utilization >= 0.85
-                ? "Mentors are nearly full. Invite more mentors or ask current ones to raise their limit."
-                : "Active matches compared with how many students approved mentors said they can take."}
-            </p>
-          </CardContent>
-        </Card>
+              className={cn("h-full rounded-full", utilization >= 0.85 ? "bg-warning" : "bg-muted-foreground")}
+              style={{ width: `${Math.min(100, utilization * 100)}%` }}
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {utilization >= 0.85
+              ? "Mentors are nearly full. Invite more mentors or ask current ones to raise their limit."
+              : "Active matches compared with how many students approved mentors said they can take."}
+          </p>
+        </div>
+        {analyticsEnabled() && (
+          <Suspense fallback={<Skeleton className="h-48 w-full rounded-lg" />}>
+            <TopicBreakdownCard user={user} now={now} />
+          </Suspense>
+        )}
       </section>
+    </div>
+  );
+}
 
-      {analyticsEnabled() && (
-        <Suspense fallback={<Skeleton className="mb-8 h-48 w-full rounded-xl" />}>
-          <TopicBreakdownCard user={user} now={now} />
-        </Suspense>
-      )}
+type Todo = {
+  icon: React.ReactNode;
+  tone: "warning" | "primary" | "neutral";
+  title: string;
+  detail: string;
+  href: string;
+  action: string;
+};
 
-      <section aria-labelledby="attention" className="grid gap-6 lg:grid-cols-2">
-        <h2 id="attention" className="sr-only">
-          Needs attention
-        </h2>
-        <AttentionList
-          title="Quiet matches"
-          description={`Active for ${STALE_AFTER_DAYS}+ days without being completed. Check in with the pair.`}
-          icon={<AlertTriangle />}
-          empty="Every active match is recent."
-          items={attention.staleMatches.map((s) => ({
-            href: `/matches/${s.id}`,
-            title: s.request.title,
-            meta: `${s.request.student.name} & ${s.mentor.name} · ${Math.floor(daysBetween(s.matchedAt, now))} days`,
-          }))}
-        />
-        <AttentionList
-          title="Waiting for a mentor"
-          description="Open for 3+ days. Consider matching them directly."
-          icon={<Clock />}
-          empty="No request has waited more than 3 days."
-          items={attention.waitingRequests.map((r) => ({
-            href: `/organizer/requests/${r.id}`,
-            title: r.title,
-            meta: `${r.student.name} · ${Math.floor(daysBetween(r.createdAt, now))} days`,
-          }))}
-        />
-      </section>
-    </>
+function NumberGrid({ items }: { items: { label: string; value: React.ReactNode; note: string; href?: string }[] }) {
+  return (
+    <dl className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {items.map((s) => (
+        <div key={s.label} className="relative space-y-1 rounded-lg border bg-card px-4 py-4 sm:px-6 sm:py-5">
+          {s.href && <Link href={s.href} className="absolute inset-0 rounded-lg" aria-label={s.label} />}
+          <dt className="text-sm text-muted-foreground">{s.label}</dt>
+          <dd className="font-heading text-2xl font-semibold tabular-nums">{s.value}</dd>
+          <p className="text-xs text-muted-foreground">{s.note}</p>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -228,11 +252,11 @@ async function TopicBreakdownCard({ user, now }: { user: CurrentUser; now: Date 
   if (!breakdown || breakdown.byTopic.length === 0) return null;
 
   return (
-    <section aria-labelledby="by-topic" className="mb-8">
-      <h2 id="by-topic" className="mb-3 text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+    <section aria-labelledby="by-topic" className="space-y-3">
+      <h3 id="by-topic" className="text-sm font-semibold text-muted-foreground">
         By topic
-      </h2>
-      <Card className="py-0">
+      </h3>
+      <div className="rounded-lg border bg-card">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="border-b text-left text-xs text-muted-foreground">
@@ -279,52 +303,7 @@ async function TopicBreakdownCard({ user, now }: { user: CurrentUser; now: Date 
             </tbody>
           </table>
         </div>
-      </Card>
+      </div>
     </section>
-  );
-}
-
-function AttentionList({
-  title,
-  description,
-  icon,
-  empty,
-  items,
-}: {
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-  empty: string;
-  items: { href: string; title: string; meta: string }[];
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base [&_svg]:size-4 [&_svg]:text-muted-foreground">
-          {icon}
-          {title}
-          {items.length > 0 && (
-            <span className="rounded-full bg-highlight/25 px-2 text-xs text-highlight-foreground">{items.length}</span>
-          )}
-        </CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        {items.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{empty}</p>
-        ) : (
-          <ul className="-mx-2">
-            {items.map((i) => (
-              <li key={i.href}>
-                <Link href={i.href} className="block rounded-lg px-2 py-2 hover:bg-muted">
-                  <span className="block truncate text-sm font-semibold">{i.title}</span>
-                  <span className="block text-xs text-muted-foreground">{i.meta}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
   );
 }
