@@ -64,7 +64,7 @@ async function MentorHomeContent({ searchParams }: { searchParams: Promise<Recor
       {full && (
         <p className="mb-6 rounded-xl border border-warning/50 bg-warning/10 p-4 text-sm">
           You’re at your limit of {profile.capacity} active matches, so you can’t offer to help right now.{" "}
-          <Link href="/mentor/profile" className="font-medium underline underline-offset-4">
+          <Link href="/mentor/profile" className="font-semibold underline underline-offset-4">
             Raise your limit
           </Link>{" "}
           or finish a match first.
@@ -77,7 +77,7 @@ async function MentorHomeContent({ searchParams }: { searchParams: Promise<Recor
             href={t.scope === "mine" ? "/mentor" : `/mentor?scope=${t.scope}`}
             aria-current={t.scope === scope ? "page" : undefined}
             className={cn(
-              "flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground",
+              "flex-1 rounded-lg px-3 py-2 text-center text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground",
               t.scope === scope && "bg-card text-foreground shadow-xs",
             )}
           >
@@ -90,7 +90,7 @@ async function MentorHomeContent({ searchParams }: { searchParams: Promise<Recor
           {scope === "mine" ? (
             <>
               New requests in your topics will show up here.{" "}
-              <Link href="/mentor?scope=all" className="font-medium text-primary underline-offset-4 hover:underline">
+              <Link href="/mentor?scope=all" className="font-semibold text-primary underline-offset-4 hover:underline">
                 See all open requests
               </Link>
             </>

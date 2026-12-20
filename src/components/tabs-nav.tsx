@@ -19,7 +19,7 @@ export function TabsNav({
           href={t.href}
           aria-current={t.key === active ? "page" : undefined}
           className={cn(
-            "flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground",
+            "flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground",
             t.key === active && "bg-card text-foreground shadow-xs",
           )}
         >

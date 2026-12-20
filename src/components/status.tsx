@@ -39,7 +39,7 @@ export const FORMAT_LABELS: Record<MeetingFormat, string> = { chat: "Chat", call
 
 export function TopicChip({ label, className }: { label: string; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center rounded-full border bg-card px-2.5 py-0.5 text-xs font-medium", className)}>
+    <span className={cn("inline-flex items-center rounded-full border bg-card px-2.5 py-0.5 text-xs font-semibold", className)}>
       {label}
     </span>
   );

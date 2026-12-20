@@ -159,7 +159,7 @@ function PersonCard({ heading, name, email, lines }: { heading: string; name: st
         <p className="font-heading text-lg font-semibold">{name}</p>
         <a
           href={`mailto:${email}`}
-          className="inline-flex items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline"
+          className="inline-flex items-center gap-1.5 font-semibold text-primary underline-offset-4 hover:underline"
         >
           <Mail className="size-4" />
           {email}
@@ -199,7 +199,7 @@ function NextSteps({ role, match }: { role: "student" | "mentor" | "organizer"; 
         <ol className="space-y-3">
           {steps.map((s, i) => (
             <li key={s} className="flex gap-3 text-sm">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
                 {i + 1}
               </span>
               <span className="pt-0.5">{s}</span>

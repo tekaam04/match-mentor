@@ -55,8 +55,8 @@ async function People({ searchParams }: { searchParams: Promise<Record<string, s
               <ul className="divide-y rounded-xl border">
                 {invites.map((i) => (
                   <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
-                    <span className="min-w-0 flex-1 truncate font-medium">{i.email}</span>
-                    <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                    <span className="min-w-0 flex-1 truncate font-semibold">{i.email}</span>
+                    <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
                       {ROLE_LABELS[i.role]}
                     </span>
                     <span className="text-muted-foreground">expires {formatDate(i.expiresAt)}</span>
@@ -125,7 +125,7 @@ function PersonRow({ person: p, editable }: { person: Person; editable: boolean 
   return (
     <li className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{p.name || "—"}</p>
+        <p className="truncate font-semibold">{p.name || "—"}</p>
         <p className="truncate text-sm text-muted-foreground">{p.email}</p>
       </div>
       <p className="text-xs text-muted-foreground sm:w-48 sm:text-right">

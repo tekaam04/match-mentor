@@ -38,14 +38,14 @@ export function RequestDetails({ request }: { request: Details }) {
             <span className="mt-0.5 text-muted-foreground [&_svg]:size-4">{f.icon}</span>
             <div>
               <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{f.label}</dt>
-              <dd className="text-sm font-medium">{f.value}</dd>
+              <dd className="text-sm font-semibold">{f.value}</dd>
             </div>
           </div>
         ))}
         {request.availability && (
           <div className="sm:col-span-2">
             <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Availability</dt>
-            <dd className="text-sm font-medium">{request.availability}</dd>
+            <dd className="text-sm font-semibold">{request.availability}</dd>
           </div>
         )}
       </dl>

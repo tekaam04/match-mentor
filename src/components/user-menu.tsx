@@ -54,14 +54,14 @@ export function UserMenu({ name, email, image, roleLabel, nav }: Props) {
               {initials(name, email)}
             </AvatarFallback>
           </Avatar>
-          <span className="hidden max-w-36 truncate text-sm font-medium md:inline">{name || email}</span>
+          <span className="hidden max-w-36 truncate text-sm font-semibold md:inline">{name || email}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="font-normal">
-          <div className="truncate font-medium text-foreground">{name || email}</div>
+          <div className="truncate font-semibold text-foreground">{name || email}</div>
           <div className="truncate text-xs text-muted-foreground">{email}</div>
-          <div className="mt-1.5 inline-flex rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+          <div className="mt-1.5 inline-flex rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
             {roleLabel}
           </div>
         </DropdownMenuLabel>

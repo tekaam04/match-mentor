@@ -25,7 +25,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
           href={item.href}
           aria-current={item.href === active ? "page" : undefined}
           className={cn(
-            "inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+            "inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
             item.href === active && "bg-secondary text-secondary-foreground hover:bg-secondary",
           )}
         >

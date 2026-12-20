@@ -85,7 +85,7 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
                       )}
                       {r.match && r.match.status === "active" && <span>Mentor: {r.match.mentor.name}</span>}
                       {r.match?.status === "active" && r.match.matchedAt < staleCutoff() && (
-                        <span className="font-medium text-highlight-foreground dark:text-warning">
+                        <span className="font-semibold text-highlight-foreground dark:text-warning">
                           Quiet for {waitingDays(r.match.matchedAt)} days
                         </span>
                       )}
@@ -95,14 +95,14 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
                     <div className="flex shrink-0 gap-4 text-sm sm:flex-col sm:items-end sm:gap-1">
                       <span
                         className={cn(
-                          "inline-flex items-center gap-1.5 font-medium",
+                          "inline-flex items-center gap-1.5 font-semibold",
                           r._count.responses > 0 ? "text-success" : "text-muted-foreground",
                         )}
                       >
                         <Users className="size-4" />
                         {r._count.responses} offer{r._count.responses === 1 ? "" : "s"}
                       </span>
-                      <span className={cn("text-muted-foreground", days >= 3 && "font-medium text-destructive")}>
+                      <span className={cn("text-muted-foreground", days >= 3 && "font-semibold text-destructive")}>
                         {days === 0 ? "Posted today" : `Waiting ${days} day${days === 1 ? "" : "s"}`}
                       </span>
                     </div>

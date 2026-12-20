@@ -77,7 +77,7 @@ export default function PrivacyPage() {
         <li>You can edit your profile at any time from the Profile page.</li>
         <li>
           You can ask us to see, correct or delete your information by emailing{" "}
-          <a href={`mailto:${SITE.contactEmail}`} className="font-medium text-primary underline-offset-4 hover:underline">
+          <a href={`mailto:${SITE.contactEmail}`} className="font-semibold text-primary underline-offset-4 hover:underline">
             {SITE.contactEmail}
           </a>
           . We’ll respond within 30 days.

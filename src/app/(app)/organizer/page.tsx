@@ -125,8 +125,8 @@ async function OrganizerHomeContent() {
           {outcomes.map((o, i) => (
             <Card key={o.label} className={i === 0 ? "border-primary/30 bg-secondary/40" : undefined}>
               <CardContent>
-                <dt className="text-sm font-medium text-muted-foreground">{o.label}</dt>
-                <dd className="mt-2 font-heading text-3xl font-bold tabular-nums">{o.value}</dd>
+                <dt className="text-sm font-semibold text-muted-foreground">{o.label}</dt>
+                <dd className="mt-2 font-heading text-2xl font-semibold tabular-nums">{o.value}</dd>
                 <p className="mt-1 text-xs text-muted-foreground">{o.note}</p>
               </CardContent>
             </Card>
@@ -144,12 +144,12 @@ async function OrganizerHomeContent() {
               <CardContent>
                 <Link href={s.href} className="absolute inset-0 rounded-xl" aria-label={s.label} />
                 <div className="flex items-center justify-between text-muted-foreground [&_svg]:size-5">
-                  <dt className="text-sm font-medium">{s.label}</dt>
+                  <dt className="text-sm font-semibold">{s.label}</dt>
                   {s.icon}
                 </div>
-                <dd className="mt-2 font-heading text-3xl font-bold tabular-nums">{s.value}</dd>
+                <dd className="mt-2 font-heading text-2xl font-semibold tabular-nums">{s.value}</dd>
                 {s.note && (
-                  <p className={cn("mt-1 text-xs text-muted-foreground", s.warn && "font-medium text-highlight-foreground dark:text-warning")}>
+                  <p className={cn("mt-1 text-xs text-muted-foreground", s.warn && "font-semibold text-highlight-foreground dark:text-warning")}>
                     {s.note}
                   </p>
                 )}
@@ -160,7 +160,7 @@ async function OrganizerHomeContent() {
         <Card className="mt-4">
           <CardContent className="space-y-2">
             <div className="flex items-baseline justify-between text-sm">
-              <span className="font-medium">Mentor capacity in use</span>
+              <span className="font-semibold">Mentor capacity in use</span>
               <span className="tabular-nums text-muted-foreground">{formatPercent(m.mentorUtilization)}</span>
             </div>
             <div
@@ -237,25 +237,25 @@ async function TopicBreakdownCard({ user, now }: { user: CurrentUser; now: Date 
           <table className="w-full text-sm">
             <thead className="border-b text-left text-xs text-muted-foreground">
               <tr>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-3 font-semibold">
                   Topic
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">
+                <th scope="col" className="px-4 py-3 text-right font-semibold">
                   Requests
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">
+                <th scope="col" className="px-4 py-3 text-right font-semibold">
                   Waiting
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">
+                <th scope="col" className="px-4 py-3 text-right font-semibold">
                   Active
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">
+                <th scope="col" className="px-4 py-3 text-right font-semibold">
                   Completed
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">
+                <th scope="col" className="px-4 py-3 text-right font-semibold">
                   Completion
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium whitespace-nowrap">
+                <th scope="col" className="px-4 py-3 text-right font-semibold whitespace-nowrap">
                   Time to match
                 </th>
               </tr>
@@ -263,7 +263,7 @@ async function TopicBreakdownCard({ user, now }: { user: CurrentUser; now: Date 
             <tbody className="divide-y tabular-nums">
               {breakdown.byTopic.map((t) => (
                 <tr key={t.topic}>
-                  <th scope="row" className="px-4 py-3 text-left font-medium">
+                  <th scope="row" className="px-4 py-3 text-left font-semibold">
                     {t.topic}
                   </th>
                   <td className="px-4 py-3 text-right">{t.requests}</td>
@@ -317,7 +317,7 @@ function AttentionList({
             {items.map((i) => (
               <li key={i.href}>
                 <Link href={i.href} className="block rounded-lg px-2 py-2 hover:bg-muted">
-                  <span className="block truncate text-sm font-medium">{i.title}</span>
+                  <span className="block truncate text-sm font-semibold">{i.title}</span>
                   <span className="block text-xs text-muted-foreground">{i.meta}</span>
                 </Link>
               </li>

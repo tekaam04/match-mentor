@@ -11,7 +11,7 @@ export default function NotFound() {
         <SearchX className="size-7" />
       </span>
       <div className="space-y-2">
-        <h1 className="font-heading text-2xl font-bold">We couldn’t find that page</h1>
+        <h1 className="font-heading text-2xl font-semibold">We couldn’t find that page</h1>
         <p className="max-w-sm text-muted-foreground">
           It may have been removed, or you may not have access to it. Check the link or head back home.
         </p>

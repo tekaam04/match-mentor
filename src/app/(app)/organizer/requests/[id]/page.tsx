@@ -92,7 +92,7 @@ async function OrganizerRequest({ params }: { params: Promise<{ id: string }> })
               <CardTitle className="text-base">Student</CardTitle>
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
-              <p className="font-medium">{request.student.name}</p>
+              <p className="font-semibold">{request.student.name}</p>
               <p>
                 <a href={`mailto:${request.student.email}`} className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline">
                   <Mail className="size-4" />
@@ -131,7 +131,7 @@ async function OrganizerRequest({ params }: { params: Promise<{ id: string }> })
               {suggestions.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   No approved mentors are available.{" "}
-                  <Link href="/organizer/mentors" className="font-medium text-primary underline-offset-4 hover:underline">
+                  <Link href="/organizer/mentors" className="font-semibold text-primary underline-offset-4 hover:underline">
                     Review pending mentors
                   </Link>
                 </p>
@@ -187,7 +187,7 @@ function SuggestionRow({ s, action }: { s: Suggestion; action: React.ReactNode }
           <span
             key={r}
             className={cn(
-              "rounded-full px-2 py-0.5 text-xs font-medium",
+              "rounded-full px-2 py-0.5 text-xs font-semibold",
               r === "Offered to help" && "bg-success/15 text-success",
               r === "Knows this topic" && "bg-secondary text-secondary-foreground",
               r === "At capacity" && "bg-destructive/10 text-destructive",

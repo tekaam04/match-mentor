@@ -49,11 +49,11 @@ export default function TermsPage() {
       <h2>Contact</h2>
       <p>
         Questions or concerns? Email{" "}
-        <a href={`mailto:${SITE.contactEmail}`} className="font-medium text-primary underline-offset-4 hover:underline">
+        <a href={`mailto:${SITE.contactEmail}`} className="font-semibold text-primary underline-offset-4 hover:underline">
           {SITE.contactEmail}
         </a>
         . See also our{" "}
-        <a href="/privacy" className="font-medium text-primary underline-offset-4 hover:underline">
+        <a href="/privacy" className="font-semibold text-primary underline-offset-4 hover:underline">
           privacy policy
         </a>
         .

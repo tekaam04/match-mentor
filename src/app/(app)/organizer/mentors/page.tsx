@@ -44,7 +44,7 @@ async function MentorList({ searchParams }: { searchParams: Promise<Record<strin
             href={t.status === "pending" ? "/organizer/mentors" : `/organizer/mentors?status=${t.status}`}
             aria-current={t.status === status ? "page" : undefined}
             className={cn(
-              "flex-1 rounded-lg px-3 py-2 text-center text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground",
+              "flex-1 rounded-lg px-3 py-2 text-center text-sm font-semibold whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground",
               t.status === status && "bg-card text-foreground shadow-xs",
             )}
           >

@@ -41,7 +41,7 @@ export function FeedbackForm({ matchId, mentorName }: { matchId: string; mentorN
               />
             </label>
           ))}
-          <span className="ml-2 text-sm font-medium text-muted-foreground">{LABELS[shown]}</span>
+          <span className="ml-2 text-sm font-semibold text-muted-foreground">{LABELS[shown]}</span>
         </div>
         {fieldError("rating") && <p className="mt-1 text-sm text-destructive">{fieldError("rating")}</p>}
       </fieldset>

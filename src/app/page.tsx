@@ -47,11 +47,11 @@ export default function Home() {
           />
           <div className="mx-auto max-w-6xl px-4 pt-14 pb-20 sm:px-6 sm:pt-24 sm:pb-28">
             <div className="mx-auto max-w-3xl text-center">
-              <p className="mb-5 inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-sm font-medium text-muted-foreground shadow-xs">
+              <p className="mb-5 inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-sm font-semibold text-muted-foreground shadow-xs">
                 <Sparkles className="size-4 text-highlight" />
                 Built for our 345+ member community
               </p>
-              <h1 className="font-heading text-4xl leading-[1.1] font-extrabold tracking-tight text-balance sm:text-6xl">
+              <h1 className="font-heading text-3xl font-semibold text-balance">
                 Get into university with someone who’s{" "}
                 <span className="relative whitespace-nowrap text-primary">
                   been there
@@ -65,7 +65,7 @@ export default function Home() {
                   </svg>
                 </span>
               </h1>
-              <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-muted-foreground sm:text-xl">
+              <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">
                 Free one-on-one help with tests, essays, recommendation letters, financial aid and visas from current
                 university students.
               </p>
@@ -86,11 +86,11 @@ export default function Home() {
 
         <section className="border-y bg-card">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-            <h2 className="text-center font-heading text-3xl font-bold tracking-tight">How it works</h2>
+            <h2 className="text-center font-heading text-2xl font-semibold">How it works</h2>
             <ol className="mt-12 grid gap-6 md:grid-cols-3">
               {STEPS.map((step, i) => (
                 <li key={step.title} className="relative rounded-2xl border bg-background p-6">
-                  <span className="absolute top-6 right-6 font-heading text-4xl font-extrabold text-muted">{i + 1}</span>
+                  <span className="absolute top-6 right-6 font-heading text-3xl font-semibold text-muted">{i + 1}</span>
                   <span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground [&_svg]:size-6">
                     {step.icon}
                   </span>
@@ -105,7 +105,7 @@ export default function Home() {
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <div className="grid items-center gap-10 lg:grid-cols-2">
             <div>
-              <h2 className="font-heading text-3xl font-bold tracking-tight">Help with every part of applying</h2>
+              <h2 className="font-heading text-2xl font-semibold">Help with every part of applying</h2>
               <p className="mt-4 text-lg text-muted-foreground">
                 The same topics our community already talks about every day, now with a mentor who can give you
                 focused, personal advice.
@@ -113,7 +113,7 @@ export default function Home() {
             </div>
             <ul className="flex flex-wrap gap-2.5">
               {DEFAULT_TOPICS.map((t) => (
-                <li key={t.slug} className="rounded-full border bg-card px-4 py-2 text-sm font-medium shadow-xs">
+                <li key={t.slug} className="rounded-full border bg-card px-4 py-2 text-sm font-semibold shadow-xs">
                   {t.label}
                 </li>
               ))}
@@ -126,7 +126,7 @@ export default function Home() {
             <div className="flex gap-4">
               <MessagesSquare className="mt-1 size-8 shrink-0 text-highlight" />
               <div>
-                <h2 className="font-heading text-2xl font-bold">Already at university?</h2>
+                <h2 className="font-heading text-2xl font-semibold">Already at university?</h2>
                 <p className="mt-2 max-w-xl text-primary-foreground/80">
                   Give back an hour a week. Help applicants with what you wish someone had told you.
                 </p>

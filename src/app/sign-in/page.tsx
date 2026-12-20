@@ -23,7 +23,7 @@ export default function SignInPage() {
         <div className="flex flex-col items-center gap-6 text-center">
           <Logo />
           <div className="space-y-1">
-            <h1 className="font-heading text-2xl font-bold tracking-tight">Welcome</h1>
+            <h1 className="font-heading text-2xl font-semibold">Welcome</h1>
             <p className="text-sm text-muted-foreground">Sign in or create your account. It’s free.</p>
           </div>
         </div>

@@ -79,7 +79,7 @@ function RequestList({ requests, empty }: { requests: StudentRequest[]; empty?: 
             <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{r.description}</p>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
               {r.match && r.match.status !== "cancelled" ? (
-                <span className="inline-flex items-center gap-1.5 font-medium text-success">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-success">
                   <Users className="size-4" />
                   Matched with {r.match.mentor.name}
                 </span>

@@ -47,6 +47,28 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /*
+   * Type scale (Figma style guide v1): one family, Regular (400) and SemiBold (600) only.
+   * Every other Tailwind size and weight is removed so it can't creep back in.
+   */
+  --text-*: initial;
+  --text-xs: 0.75rem; /* Caption / Caption strong 12/16 */
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem; /* Body small / Label 14/20 */
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem; /* Body 16/24 */
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem; /* Heading 2 18/26 */
+  --text-lg--line-height: 1.625rem;
+  --text-2xl: 1.5rem; /* Heading 1 24/32 */
+  --text-2xl--line-height: 2rem;
+  --text-2xl--letter-spacing: -0.015em;
+  --text-3xl: 2rem; /* Display 32/40, landing hero only (named 3xl so class merging knows it is a size) */
+  --text-3xl--line-height: 2.5rem;
+  --text-3xl--letter-spacing: -0.015em;
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);

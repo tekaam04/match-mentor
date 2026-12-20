@@ -139,7 +139,7 @@ export function CheckboxPills({
         {options.map((o) => (
           <label
             key={o.value}
-            className="cursor-pointer rounded-full border bg-card px-3 py-1.5 text-sm font-medium transition-colors select-none hover:border-primary/40 has-checked:border-primary has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+            className="cursor-pointer rounded-full border bg-card px-3 py-1.5 text-sm font-semibold transition-colors select-none hover:border-primary/40 has-checked:border-primary has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
           >
             <input type="checkbox" name={name} value={o.value} defaultChecked={defaultValues.includes(o.value)} className="sr-only" />
             {o.label}
