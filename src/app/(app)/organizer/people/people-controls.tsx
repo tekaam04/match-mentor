@@ -1,69 +1,123 @@
 "use client";
 
-import { Send, X } from "lucide-react";
-import { useRef, useTransition } from "react";
+import { Search } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { SubmitButton } from "@/components/forms/fields";
+import { Field, SelectField, SubmitButton } from "@/components/forms/fields";
 import { useFormAction } from "@/components/forms/use-form-action";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { ROLE_LABELS, type Role } from "@/lib/roles";
 import { changeRoleAction, createInviteAction, revokeInviteAction } from "../actions";
 
-const selectClass =
-  "h-10 rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
+/** "Invite someone" opens a dialog with the invite form; it closes once the invite is sent. */
+export function InviteDialog({ roles, note }: { roles: Role[]; note?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button className="max-sm:h-12 max-sm:w-full">Invite someone</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Invite someone</DialogTitle>
+          <DialogDescription>
+            They’ll get an email with a sign-in link. Invited mentors skip the approval queue.{note && ` ${note}`}
+          </DialogDescription>
+        </DialogHeader>
+        <InviteForm roles={roles} onSent={() => setOpen(false)} />
+      </DialogContent>
+    </Dialog>
+  );
+}
 
-export function InviteForm({ roles }: { roles: Role[] }) {
-  const formRef = useRef<HTMLFormElement>(null);
-  const { onSubmit, pending, fieldError } = useFormAction(createInviteAction, {
-    onSuccess: () => formRef.current?.reset(),
-  });
-  const error = fieldError("email") ?? fieldError("role");
+function InviteForm({ roles, onSent }: { roles: Role[]; onSent: () => void }) {
+  const { onSubmit, pending, fieldError } = useFormAction(createInviteAction, { onSuccess: onSent });
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="space-y-2">
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="flex-1">
-          <Label htmlFor="invite-email" className="sr-only">
-            Email
-          </Label>
-          <Input
-            id="invite-email"
-            name="email"
-            type="email"
-            required
-            placeholder="name@example.com"
-            aria-invalid={fieldError("email") ? true : undefined}
-          />
-        </div>
-        <Label htmlFor="invite-role" className="sr-only">
-          Role
-        </Label>
-        <select id="invite-role" name="role" defaultValue="mentor" className={selectClass}>
-          {roles.map((r) => (
-            <option key={r} value={r}>
-              {ROLE_LABELS[r]}
-            </option>
-          ))}
-        </select>
-        <SubmitButton pending={pending} pendingLabel="Sending…" className="h-10">
-          <Send />
-          Send invite
-        </SubmitButton>
-      </div>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <Field id="invite-email" label="Email" error={fieldError("email")}>
+        <Input
+          id="invite-email"
+          name="email"
+          type="email"
+          required
+          autoComplete="off"
+          placeholder="name@example.com"
+          aria-invalid={fieldError("email") ? true : undefined}
+        />
+      </Field>
+      <SelectField
+        name="role"
+        label="Role"
+        defaultValue="mentor"
+        error={fieldError("role")}
+        options={roles.map((r) => ({ value: r, label: ROLE_LABELS[r] }))}
+      />
+      <SubmitButton pending={pending} pendingLabel="Sending…" className="w-full">
+        Send invite
+      </SubmitButton>
     </form>
   );
 }
 
-export function RevokeInviteButton({ id }: { id: string }) {
+/** Filters as you type: updates ?q= after a short pause, keeping the other filters. */
+export function PeopleSearch({ defaultValue }: { defaultValue: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const [value, setValue] = useState(defaultValue);
+  const [, startTransition] = useTransition();
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const t = setTimeout(() => {
+      const next = new URLSearchParams(params);
+      if (value.trim()) next.set("q", value.trim());
+      else next.delete("q");
+      const qs = next.toString();
+      startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
+    }, 250);
+    return () => clearTimeout(t);
+    // Only the typed value should trigger a search.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+
+  return (
+    <div role="search" className="relative w-full sm:w-90">
+      <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        type="search"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder="Search by name or email"
+        aria-label="Search people"
+        className="h-11 pl-10"
+      />
+    </div>
+  );
+}
+
+export function RevokeInviteButton({ id, email }: { id: string; email: string }) {
   const [pending, startTransition] = useTransition();
   return (
     <Button
       variant="ghost"
-      size="sm"
       disabled={pending}
+      aria-label={`Cancel the invite for ${email}`}
       onClick={() =>
         startTransition(async () => {
           const result = await revokeInviteAction(id);
@@ -72,8 +126,7 @@ export function RevokeInviteButton({ id }: { id: string }) {
         })
       }
     >
-      <X />
-      Cancel
+      Cancel invite
     </Button>
   );
 }
@@ -85,7 +138,7 @@ export function RoleSelect({ userId, role, name }: { userId: string; role: Role;
       aria-label={`Role for ${name}`}
       defaultValue={role}
       disabled={pending}
-      className={`${selectClass} h-9`}
+      className="h-11 w-fit rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary dark:bg-input/30"
       onChange={(e) => {
         const select = e.currentTarget;
         const next = select.value;

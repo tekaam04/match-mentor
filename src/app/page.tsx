@@ -1,138 +1,105 @@
-import { ArrowRight, HeartHandshake, MessagesSquare, Send, Sparkles, UserCheck } from "lucide-react";
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/components/brand";
 import { LegalFooter } from "@/components/legal-page";
 import { RedirectIfSignedIn } from "@/components/redirect-if-signed-in";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_TOPICS } from "@/lib/topics";
 
 const STEPS = [
   {
-    icon: <Send />,
     title: "Ask for help",
     body: "Tell us what you're working on: an essay draft, SAT prep, a scholarship interview, a visa question.",
   },
   {
-    icon: <HeartHandshake />,
     title: "Mentors offer",
     body: "Students who've been through it see your request and offer to help with what they know best.",
   },
   {
-    icon: <UserCheck />,
     title: "Get matched",
     body: "A community organizer pairs you with the right mentor, and you take it from there.",
   },
 ];
 
+const container = "mx-auto w-full max-w-6xl px-5 sm:px-6";
+
+/** P1: one primary call to action; topics are a plain checklist so they don't look tappable. */
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col bg-background">
       <Suspense fallback={null}>
         <RedirectIfSignedIn />
       </Suspense>
 
-      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Logo />
-        <Button asChild variant="ghost">
-          <Link href="/sign-in">Sign in</Link>
-        </Button>
+      <header className="border-b bg-card">
+        <div className={`${container} flex h-14 items-center justify-between md:h-16`}>
+          <Logo />
+          <Button asChild variant="secondary">
+            <Link href="/sign-in">Sign in</Link>
+          </Button>
+        </div>
       </header>
 
       <main className="flex-1">
-        <section className="relative overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 -top-40 -z-10 h-[36rem] bg-[radial-gradient(ellipse_at_top,var(--color-secondary),transparent_65%)]"
-          />
-          <div className="mx-auto max-w-6xl px-4 pt-14 pb-20 sm:px-6 sm:pt-24 sm:pb-28">
-            <div className="mx-auto max-w-3xl text-center">
-              <p className="mb-5 inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-sm font-medium text-muted-foreground shadow-xs">
-                <Sparkles className="size-4 text-highlight" />
-                Built for our 345+ member community
-              </p>
-              <h1 className="font-heading text-4xl leading-[1.1] font-extrabold tracking-tight text-balance sm:text-6xl">
-                Get into university with someone who’s{" "}
-                <span className="relative whitespace-nowrap text-primary">
-                  been there
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 200 12"
-                    className="absolute -bottom-2 left-0 h-3 w-full fill-none stroke-highlight"
-                    preserveAspectRatio="none"
-                  >
-                    <path d="M2 9c40-6 120-8 196-3" strokeWidth="4" strokeLinecap="round" />
-                  </svg>
-                </span>
-              </h1>
-              <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-muted-foreground sm:text-xl">
-                Free one-on-one help with tests, essays, recommendation letters, financial aid and visas from current
-                university students.
-              </p>
-              <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-                <Button asChild size="lg" className="h-12 px-6 text-base">
-                  <Link href="/sign-in">
-                    Get help with my applications
-                    <ArrowRight />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline" className="h-12 px-6 text-base">
-                  <Link href="/sign-in">Become a mentor</Link>
-                </Button>
-              </div>
-            </div>
+        <section className={`${container} space-y-6 pt-12 pb-14 md:pt-24 md:pb-20`}>
+          <Badge variant="primary">Built for our 345+ member community</Badge>
+          <h1 className="max-w-3xl font-heading text-3xl font-semibold text-balance md:text-[3rem] md:leading-14">
+            Get into university with someone who’s been there
+          </h1>
+          <p className="max-w-2xl text-lg text-pretty text-muted-foreground">
+            Free one-on-one help with tests, essays, recommendation letters, financial aid and visas from current
+            university students.
+          </p>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button asChild size="lg">
+              <Link href="/sign-in">Get help with my applications</Link>
+            </Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link href="/sign-in">Become a mentor</Link>
+            </Button>
           </div>
         </section>
 
         <section className="border-y bg-card">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-            <h2 className="text-center font-heading text-3xl font-bold tracking-tight">How it works</h2>
-            <ol className="mt-12 grid gap-6 md:grid-cols-3">
+          <div className={`${container} space-y-6 py-12 md:py-16`}>
+            <h2 className="font-heading text-2xl font-semibold">How it works</h2>
+            <ol className="grid gap-8 md:grid-cols-3 md:gap-6">
               {STEPS.map((step, i) => (
-                <li key={step.title} className="relative rounded-2xl border bg-background p-6">
-                  <span className="absolute top-6 right-6 font-heading text-4xl font-extrabold text-muted">{i + 1}</span>
-                  <span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground [&_svg]:size-6">
-                    {step.icon}
+                <li key={step.title} className="space-y-3">
+                  <span className="flex size-9 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground">
+                    {i + 1}
                   </span>
-                  <h3 className="mt-5 font-heading text-lg font-semibold">{step.title}</h3>
-                  <p className="mt-2 text-muted-foreground">{step.body}</p>
+                  <h3 className="font-heading text-lg font-semibold">{step.title}</h3>
+                  <p className="text-muted-foreground">{step.body}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-2">
-            <div>
-              <h2 className="font-heading text-3xl font-bold tracking-tight">Help with every part of applying</h2>
-              <p className="mt-4 text-lg text-muted-foreground">
-                The same topics our community already talks about every day, now with a mentor who can give you
-                focused, personal advice.
-              </p>
-            </div>
-            <ul className="flex flex-wrap gap-2.5">
-              {DEFAULT_TOPICS.map((t) => (
-                <li key={t.slug} className="rounded-full border bg-card px-4 py-2 text-sm font-medium shadow-xs">
-                  {t.label}
-                </li>
-              ))}
-            </ul>
-          </div>
+        <section className={`${container} space-y-6 py-12 md:py-16`}>
+          <h2 className="font-heading text-2xl font-semibold">Help with every part of applying</h2>
+          <ul className="grid gap-x-3 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+            {DEFAULT_TOPICS.map((t) => (
+              <li key={t.slug} className="flex gap-2">
+                <Check aria-hidden className="mt-0.5 size-4.5 shrink-0 text-success" />
+                {t.label}
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-          <div className="flex flex-col items-start gap-6 rounded-3xl bg-primary p-8 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:p-12">
-            <div className="flex gap-4">
-              <MessagesSquare className="mt-1 size-8 shrink-0 text-highlight" />
-              <div>
-                <h2 className="font-heading text-2xl font-bold">Already at university?</h2>
-                <p className="mt-2 max-w-xl text-primary-foreground/80">
-                  Give back an hour a week. Help applicants with what you wish someone had told you.
-                </p>
-              </div>
+        <section className={`${container} pb-12 md:pb-16`}>
+          <div className="flex flex-col gap-5 rounded-lg bg-secondary px-5 py-6 sm:flex-row sm:items-center sm:gap-6 md:px-10 md:py-8">
+            <div className="flex-1 space-y-1">
+              <h2 className="font-heading text-lg font-semibold">Already at university?</h2>
+              <p className="text-muted-foreground">
+                Give back an hour a week. Help applicants with what you wish someone had told you.
+              </p>
             </div>
-            <Button asChild size="lg" variant="secondary" className="h-12 shrink-0 px-6 text-base">
+            <Button asChild variant="secondary" className="max-sm:h-12">
               <Link href="/sign-in">Sign up to mentor</Link>
             </Button>
           </div>

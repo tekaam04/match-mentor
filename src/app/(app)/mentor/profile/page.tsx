@@ -35,7 +35,7 @@ async function MentorProfile() {
         description={
           <>
             Students and organizers see this.{" "}
-            <span className="font-medium text-foreground">{STATUS_NOTE[profile?.status ?? "pending"]}.</span>
+            <span className="font-semibold text-foreground">{STATUS_NOTE[profile?.status ?? "pending"]}.</span>
           </>
         }
       />

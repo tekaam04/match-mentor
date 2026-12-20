@@ -1,148 +1,216 @@
-import { Search, Users } from "lucide-react";
+import { Check, ChevronRight, Clock, Users } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/page";
-import { formatDate } from "@/components/status";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { LocalDate } from "@/components/local-time";
+import { PersonAvatar } from "@/components/person-avatar";
+import { Badge } from "@/components/ui/badge";
+import { ChipLink } from "@/components/ui/chip";
 import { requireRole } from "@/lib/dal";
-import { hasRole, isRole, ROLE_LABELS, ROLES, type Role } from "@/lib/roles";
+import { hasRole, ROLE_LABELS, type Role } from "@/lib/roles";
 import { cn } from "@/lib/utils";
-import { listInvites, listPeople, type Person } from "@/server/people";
-import { InviteForm, RevokeInviteButton, RoleSelect } from "./people-controls";
+import { countPeople, listInvites, listPeople, type Person } from "@/server/people";
+import { InviteDialog, PeopleSearch, RevokeInviteButton, RoleSelect } from "./people-controls";
 
 export const metadata: Metadata = { title: "People" };
 
 export default function PeoplePage({ searchParams }: PageProps<"/organizer/people">) {
   return (
+    <Suspense
+      fallback={
+        <>
+          <PageHeader title="People" description="Everyone in the community." />
+          <PageSkeleton rows={3} />
+        </>
+      }
+    >
+      <People searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+const FILTERS = [
+  { key: "all", label: "All" },
+  { key: "student", label: "Students", roles: ["student"] },
+  { key: "mentor", label: "Mentors", roles: ["mentor"] },
+  { key: "organizer", label: "Organizers", roles: ["organizer", "admin"] },
+  { key: "attention", label: "Needs attention" },
+] as const satisfies readonly { key: string; label: string; roles?: Role[] }[];
+type FilterKey = (typeof FILTERS)[number]["key"];
+
+const param = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+type Status = { text: React.ReactNode; tone: "warning" | "success" | "muted" };
+
+function statusFor(p: Person): Status {
+  if (!p.onboardedAt && (p.role === "student" || p.role === "mentor"))
+    return { text: "Hasn’t finished sign-up", tone: "warning" };
+  if (p.role === "mentor") {
+    const status = p.mentorProfile?.status;
+    if (status === "pending") return { text: "Waiting for approval", tone: "warning" };
+    if (status === "rejected") return { text: "Declined", tone: "muted" };
+    const n = p._count.mentorMatches;
+    if (n > 0) return { text: `${n} active ${n === 1 ? "match" : "matches"}`, tone: "success" };
+    return { text: "Free for new matches", tone: "muted" };
+  }
+  if (p.role === "student") {
+    const n = p._count.requests;
+    return { text: n ? `${n} ${n === 1 ? "request" : "requests"}` : "No requests yet", tone: "muted" };
+  }
+  return {
+    text: (
+      <>
+        Joined <LocalDate date={p.createdAt} />
+      </>
+    ),
+    tone: "muted",
+  };
+}
+
+/** Where a row leads, when there's a page for it. */
+function hrefFor(p: Person) {
+  if (p.role !== "mentor" || !p.mentorProfile) return null;
+  return p.mentorProfile.status === "pending" ? "/organizer/mentors" : `/organizer/mentors?status=${p.mentorProfile.status}`;
+}
+
+/** O7: invite behind one button; search filters as you type, with role chips; one row per person. */
+async function People({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const user = await requireRole("organizer");
+  const params = await searchParams;
+  const q = param(params.q) ?? "";
+  const raw = param(params.filter);
+  const filter = FILTERS.find((f) => f.key === raw) ?? FILTERS[0];
+  const roles = "roles" in filter ? [...filter.roles] : undefined;
+  const isAdmin = hasRole(user.role, ["admin"]);
+
+  const [allInvites, found, total] = await Promise.all([listInvites(user), listPeople(user, { q, roles }), countPeople(user)]);
+
+  const needle = q.trim().toLowerCase();
+  const invites = allInvites.filter(
+    (i) =>
+      (!needle || i.email.includes(needle)) &&
+      (filter.key === "all" || filter.key === "attention" || (roles as Role[] | undefined)?.includes(i.role)),
+  );
+  const people = filter.key === "attention" ? found.filter((p) => statusFor(p).tone === "warning") : found;
+
+  const href = (key: FilterKey) => {
+    const next = new URLSearchParams();
+    if (q) next.set("q", q);
+    if (key !== "all") next.set("filter", key);
+    const qs = next.toString();
+    return qs ? `/organizer/people?${qs}` : "/organizer/people";
+  };
+
+  return (
     <>
-      <PageHeader title="People" description="Invite people and see everyone in the community." />
-      <Suspense fallback={<PageSkeleton rows={2} />}>
-        <People searchParams={searchParams} />
-      </Suspense>
+      <PageHeader
+        title="People"
+        description={`Everyone in the community. ${total} ${total === 1 ? "person" : "people"}.`}
+        actions={
+          <InviteDialog
+            roles={isAdmin ? ["student", "mentor", "organizer", "admin"] : ["student", "mentor"]}
+            note={isAdmin ? undefined : "Only admins can invite organizers."}
+          />
+        }
+      />
+      <div className="space-y-5">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <PeopleSearch defaultValue={q} />
+          <nav aria-label="Filter people" className="-mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:px-0">
+            {FILTERS.map((f) => (
+              <ChipLink key={f.key} href={href(f.key)} selected={f.key === filter.key} scroll={false}>
+                {f.label}
+              </ChipLink>
+            ))}
+          </nav>
+        </div>
+
+        {people.length === 0 && invites.length === 0 ? (
+          <EmptyState icon={<Users />} title={filter.key === "attention" ? "No one needs attention" : "No one found"}>
+            {filter.key === "attention" ? "Everyone has signed in and been reviewed." : "Try a different search."}
+          </EmptyState>
+        ) : (
+          <ul className="divide-y rounded-lg border bg-card">
+            {invites.map((i) => (
+              <Row
+                key={i.id}
+                name={null}
+                email={i.email}
+                role={i.role}
+                status={{ text: "Invited · hasn’t signed in yet", tone: "warning" }}
+                end={(isAdmin || i.role === "student" || i.role === "mentor") && <RevokeInviteButton id={i.id} email={i.email} />}
+              />
+            ))}
+            {people.map((p) => (
+              <Row
+                key={p.id}
+                name={p.name}
+                email={p.email}
+                role={p.role}
+                status={statusFor(p)}
+                roleControl={isAdmin && p.id !== user.id ? <RoleSelect userId={p.id} role={p.role} name={p.name || p.email} /> : null}
+                href={hrefFor(p)}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
     </>
   );
 }
 
-const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+const TONE = {
+  warning: "text-warning",
+  success: "text-success",
+  muted: "text-muted-foreground",
+} as const;
 
-async function People({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await requireRole("organizer");
-  const params = await searchParams;
-  const q = first(params.q) ?? "";
-  const roleParam = first(params.role);
-  const role = isRole(roleParam) ? roleParam : undefined;
-  const isAdmin = hasRole(user.role, ["admin"]);
-  const [invites, people] = await Promise.all([listInvites(user), listPeople(user, { q, role })]);
-  const invitable: Role[] = isAdmin ? [...ROLES] : ["student", "mentor"];
-
+function Row({
+  name,
+  email,
+  role,
+  status,
+  roleControl,
+  href,
+  end,
+}: {
+  name: string | null;
+  email: string;
+  role: Role;
+  status: Status;
+  roleControl?: React.ReactNode;
+  href?: string | null;
+  end?: React.ReactNode;
+}) {
+  const StatusIcon = status.tone === "warning" ? Clock : Check;
   return (
-    <div className="space-y-8">
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-heading text-lg">Invite someone</CardTitle>
-          <CardDescription>
-            They’ll get an email with a sign-in link. Invited mentors skip the approval queue.
-            {!isAdmin && " Only admins can invite organizers."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <InviteForm roles={invitable} />
-          {invites.length > 0 && (
-            <div>
-              <h3 className="mb-2 text-sm font-semibold text-muted-foreground">Waiting to join ({invites.length})</h3>
-              <ul className="divide-y rounded-xl border">
-                {invites.map((i) => (
-                  <li key={i.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm">
-                    <span className="min-w-0 flex-1 truncate font-medium">{i.email}</span>
-                    <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
-                      {ROLE_LABELS[i.role]}
-                    </span>
-                    <span className="text-muted-foreground">expires {formatDate(i.expiresAt)}</span>
-                    {(isAdmin || i.role === "student" || i.role === "mentor") && <RevokeInviteButton id={i.id} />}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <section className="space-y-4">
-        <form className="flex flex-col gap-2 sm:flex-row" role="search">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input name="q" defaultValue={q} placeholder="Search by name or email" className="pl-9" aria-label="Search people" />
-          </div>
-          <select
-            name="role"
-            defaultValue={role ?? ""}
-            aria-label="Filter by role"
-            className="h-10 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30"
-          >
-            <option value="">All roles</option>
-            {ROLES.map((r) => (
-              <option key={r} value={r}>
-                {ROLE_LABELS[r]}s
-              </option>
-            ))}
-          </select>
-          <Button type="submit" variant="outline" className="h-10">
-            Search
-          </Button>
-        </form>
-
-        {people.length === 0 ? (
-          <EmptyState icon={<Users />} title="No one found">
-            Try a different search.
-          </EmptyState>
-        ) : (
-          <div className="overflow-hidden rounded-2xl border bg-card">
-            <p className="border-b px-4 py-2.5 text-sm text-muted-foreground">
-              {people.length} {people.length === 1 ? "person" : "people"}
-            </p>
-            <ul className="divide-y">
-              {people.map((p) => (
-                <PersonRow key={p.id} person={p} editable={isAdmin && p.id !== user.id} />
-              ))}
-            </ul>
-          </div>
-        )}
-      </section>
-    </div>
-  );
-}
-
-function PersonRow({ person: p, editable }: { person: Person; editable: boolean }) {
-  const notes = [
-    !p.onboardedAt && (p.role === "student" || p.role === "mentor") ? "Hasn’t finished sign-up" : null,
-    p.role === "mentor" && p.mentorProfile?.status === "pending" ? "Waiting for approval" : null,
-    p.role === "mentor" && p._count.mentorMatches > 0 ? `${p._count.mentorMatches} active` : null,
-    p.role === "student" && p._count.requests > 0 ? `${p._count.requests} request${p._count.requests === 1 ? "" : "s"}` : null,
-  ].filter(Boolean);
-
-  return (
-    <li className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{p.name || "—"}</p>
-        <p className="truncate text-sm text-muted-foreground">{p.email}</p>
+    <li className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 sm:flex-nowrap sm:px-6">
+      <div className="flex min-w-0 flex-1 basis-full items-center gap-3 sm:basis-auto">
+        <PersonAvatar name={name || "?"} email={email} />
+        <div className="min-w-0 text-sm">
+          <p className={cn("truncate font-semibold", !name && "text-muted-foreground")}>
+            {href ? (
+              <Link href={href} className="after:absolute after:inset-0 hover:underline underline-offset-4">
+                {name || "Name not set"}
+              </Link>
+            ) : (
+              name || "Name not set"
+            )}
+          </p>
+          <p className="truncate text-muted-foreground">{email}</p>
+        </div>
       </div>
-      <p className="text-xs text-muted-foreground sm:w-48 sm:text-right">
-        {notes.length ? notes.join(" · ") : `Joined ${formatDate(p.createdAt)}`}
+      <div className="relative sm:w-35">
+        {roleControl ?? <Badge variant={role === "organizer" || role === "admin" ? "primary" : "neutral"}>{ROLE_LABELS[role]}</Badge>}
+      </div>
+      <p className={cn("flex items-center gap-1.5 text-sm sm:w-65", TONE[status.tone])}>
+        <StatusIcon className="size-4 shrink-0" />
+        {status.text}
       </p>
-      {editable ? (
-        <RoleSelect userId={p.id} role={p.role} name={p.name || p.email} />
-      ) : (
-        <span
-          className={cn(
-            "w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold",
-            p.role === "admin" || p.role === "organizer" ? "bg-highlight/25 text-highlight-foreground" : "bg-secondary text-secondary-foreground",
-          )}
-        >
-          {ROLE_LABELS[p.role]}
-        </span>
-      )}
+      <div className="relative ml-auto flex min-w-5 shrink-0 justify-end">
+        {end ?? (href ? <ChevronRight className="size-5 text-muted-foreground" /> : null)}
+      </div>
     </li>
   );
 }

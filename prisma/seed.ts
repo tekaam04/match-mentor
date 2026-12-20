@@ -12,6 +12,12 @@ const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.
 const SEED_DEMO =
   process.env.NODE_ENV !== "production" && process.env.VERCEL_ENV !== "production" && process.env.SEED_DEMO !== "false";
 
+/** A deadline `days` from today, stored like the request form stores one: midnight UTC. */
+function daysFromNow(days: number) {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + days));
+}
+
 async function upsertUser(email: string, name: string, role: Role, onboarded = true) {
   const onboardedAt = onboarded ? new Date() : null;
   return db.user.upsert({
@@ -94,7 +100,7 @@ async function seedDemo(topics: { id: string; slug: string }[]) {
       title: "Feedback on my Common App personal essay",
       description: "I have a second draft about growing up helping in my family's shop and want feedback on structure.",
       targetUniversities: ["MIT", "Harvard"],
-      deadline: new Date("2026-11-01"),
+      deadline: daysFromNow(12),
       urgency: "high",
       format: "call",
       responses: {
@@ -120,7 +126,7 @@ async function seedDemo(topics: { id: string; slug: string }[]) {
       title: "SAT study plan with 8 weeks left",
       description: "My practice scores are around 1350. I want a weekly plan to get to 1500 before the December test.",
       targetUniversities: ["MIT"],
-      deadline: new Date("2026-12-05"),
+      deadline: daysFromNow(26),
       urgency: "normal",
       format: "chat",
     },
@@ -132,7 +138,7 @@ async function seedDemo(topics: { id: string; slug: string }[]) {
       title: "Mock interview for a scholarship",
       description: "I have an interview for a full scholarship next week and would love to practise common questions.",
       targetUniversities: ["Yale"],
-      deadline: new Date("2026-10-30"),
+      deadline: daysFromNow(5),
       urgency: "high",
       format: "call",
     },

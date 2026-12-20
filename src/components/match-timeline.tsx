@@ -1,4 +1,5 @@
 import type { MatchEventType } from "@/generated/prisma/enums";
+import { LocalDate } from "@/components/local-time";
 import { cn } from "@/lib/utils";
 
 const LABELS: Record<MatchEventType, string> = {
@@ -36,9 +37,9 @@ export function MatchTimeline({ events }: { events: Event[] }) {
           />
           {i < events.length - 1 && <span aria-hidden className="absolute top-4 left-[0.6rem] h-full w-px bg-border" />}
           <div className="text-sm">
-            <p className="font-medium">{LABELS[e.type]}</p>
+            <p className="font-semibold">{LABELS[e.type]}</p>
             <p className="text-muted-foreground">
-              {e.createdAt.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+              <LocalDate date={e.createdAt} withTime />
               {e.actor ? ` · ${e.actor.name}` : ""}
             </p>
             {detail(e) && <p className="text-muted-foreground">{detail(e)}</p>}

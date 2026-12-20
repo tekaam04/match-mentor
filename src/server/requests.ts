@@ -9,6 +9,17 @@ const studentRequestInclude = {
   topic: { select: { id: true, label: true } },
   match: { select: { id: true, status: true, mentor: { select: { name: true } } } },
   _count: { select: { responses: { where: { kind: "interested" } } } },
+  // Who offered, so the student can see it (S1, S4). Names and notes only, never contact details.
+  responses: {
+    where: { kind: "interested" },
+    select: {
+      id: true,
+      note: true,
+      createdAt: true,
+      mentor: { select: { name: true, mentorProfile: { select: { university: true } } } },
+    },
+    orderBy: { createdAt: "asc" },
+  },
 } satisfies Prisma.MentorshipRequestInclude;
 
 export type StudentRequest = Prisma.MentorshipRequestGetPayload<{ include: typeof studentRequestInclude }>;

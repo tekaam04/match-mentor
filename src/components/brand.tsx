@@ -21,7 +21,7 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ href = "/", className }: { href?: string; className?: string }) {
   return (
-    <Link href={href} className={cn("inline-flex items-center gap-2 font-heading text-lg font-bold tracking-tight", className)}>
+    <Link href={href} className={cn("inline-flex items-center gap-2 font-heading text-lg font-semibold tracking-tight", className)}>
       <LogoMark />
       <span>
         S2S Tigray <span className="text-primary">Mentors</span>

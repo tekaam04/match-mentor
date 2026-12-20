@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, Check, Link2Off } from "lucide-react";
+import { ArrowRightLeft, Link2Off } from "lucide-react";
 import { useState } from "react";
 import { ConfirmAction } from "@/components/confirm-action";
 import { FormError, SubmitButton, TextAreaField } from "@/components/forms/fields";
@@ -18,22 +18,28 @@ import {
 } from "@/components/ui/dialog";
 import { cancelMatchAction, createMatchAction, reassignMatchAction } from "../../actions";
 
+/**
+ * The organizer's decision. The best match gets the one primary button, written as
+ * the outcome ("Match Selam with Meron"); other mentors get a secondary "Match" (audit #1).
+ */
 export function MatchButton({
   requestId,
   mentorId,
   mentorName,
   studentName,
   disabled,
+  best = false,
 }: {
   requestId: string;
   mentorId: string;
   mentorName: string;
   studentName: string;
   disabled?: boolean;
+  best?: boolean;
 }) {
   if (disabled) {
     return (
-      <Button size="sm" variant="outline" disabled>
+      <Button variant="secondary" disabled>
         No free spots
       </Button>
     );
@@ -41,18 +47,19 @@ export function MatchButton({
   return (
     <ConfirmAction
       action={createMatchAction.bind(null, requestId, mentorId)}
-      trigger={
-        <>
-          <Check />
-          Match
-        </>
-      }
-      triggerSize="sm"
+      trigger={best ? `Match ${firstName(studentName)} with ${firstName(mentorName)}` : "Match"}
+      triggerVariant={best ? "primary" : "secondary"}
+      triggerSize={best ? "lg" : "default"}
+      triggerClassName={best ? "w-full md:h-11 md:w-auto" : undefined}
       title={`Match ${studentName} with ${mentorName}?`}
       description="We'll email both of them with each other's contact details so they can start."
       confirmLabel="Confirm match"
     />
   );
+}
+
+function firstName(name: string) {
+  return name.trim().split(/\s+/)[0] || name;
 }
 
 export function ReassignButton({
@@ -70,7 +77,7 @@ export function ReassignButton({
 }) {
   if (disabled) {
     return (
-      <Button size="sm" variant="outline" disabled>
+      <Button variant="secondary" disabled>
         No free spots
       </Button>
     );
@@ -84,8 +91,7 @@ export function ReassignButton({
           Move here
         </>
       }
-      triggerVariant="outline"
-      triggerSize="sm"
+      triggerVariant="secondary"
       title={`Move this match to ${mentorName}?`}
       description={`${currentMentorName} will be told the match has moved, and ${mentorName} and the student will get each other's contact details.`}
       confirmLabel="Move match"
@@ -102,7 +108,7 @@ export function CancelMatchButton({ matchId }: { matchId: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">
+        <Button variant="secondary">
           <Link2Off />
           End match
         </Button>
@@ -139,7 +145,7 @@ export function CancelMatchButton({ matchId }: { matchId: string }) {
                 Keep the match
               </Button>
             </DialogClose>
-            <SubmitButton pending={pending} pendingLabel="Ending…" variant="destructive">
+            <SubmitButton pending={pending} pendingLabel="Ending…" variant="danger">
               End match
             </SubmitButton>
           </DialogFooter>

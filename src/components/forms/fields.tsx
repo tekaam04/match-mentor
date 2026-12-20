@@ -1,6 +1,7 @@
-import { Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -100,7 +101,7 @@ export function SelectField({ name, label, hint, error, optional, defaultValue, 
         required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(name, error, hint)}
-        className="h-10 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm dark:bg-input/30"
+        className="h-12 w-full rounded-lg border border-input bg-card px-3.5 text-base outline-none focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary aria-invalid:border-destructive dark:bg-input/30"
       >
         {placeholder !== undefined && (
           <option value="" disabled>
@@ -137,13 +138,9 @@ export function CheckboxPills({
       </legend>
       <div className="flex flex-wrap gap-2 pt-1">
         {options.map((o) => (
-          <label
-            key={o.value}
-            className="cursor-pointer rounded-full border bg-card px-3 py-1.5 text-sm font-medium transition-colors select-none hover:border-primary/40 has-checked:border-primary has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
-          >
-            <input type="checkbox" name={name} value={o.value} defaultChecked={defaultValues.includes(o.value)} className="sr-only" />
+          <Chip key={o.value} name={name} value={o.value} defaultChecked={defaultValues.includes(o.value)}>
             {o.label}
-          </label>
+          </Chip>
         ))}
       </div>
       {error ? (
@@ -182,9 +179,10 @@ export function RadioCards({
         {options.map((o) => (
           <label
             key={o.value}
-            className="cursor-pointer rounded-xl border bg-card p-3 transition-colors hover:border-primary/40 has-checked:border-primary has-checked:bg-secondary has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+            className="relative cursor-pointer rounded-lg border border-input bg-card p-3 pr-10 transition-colors hover:bg-muted has-checked:border-[1.5px] has-checked:border-primary has-checked:bg-secondary has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
           >
-            <input type="radio" name={name} value={o.value} defaultChecked={o.value === defaultValue} className="sr-only" />
+            <input type="radio" name={name} value={o.value} defaultChecked={o.value === defaultValue} className="peer sr-only" />
+            <CheckCircle2 aria-hidden className="absolute top-3 right-3 hidden size-5 text-primary peer-checked:block" />
             <span className="block text-sm font-semibold">{o.label}</span>
             {o.description && <span className="mt-0.5 block text-xs text-muted-foreground">{o.description}</span>}
           </label>

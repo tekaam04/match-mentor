@@ -22,6 +22,7 @@ type Props = {
   trigger: React.ReactNode;
   triggerVariant?: React.ComponentProps<typeof Button>["variant"];
   triggerSize?: React.ComponentProps<typeof Button>["size"];
+  triggerClassName?: string;
   title: string;
   description: React.ReactNode;
   confirmLabel: string;
@@ -32,8 +33,9 @@ type Props = {
 export function ConfirmAction({
   action,
   trigger,
-  triggerVariant = "default",
+  triggerVariant = "primary",
   triggerSize = "default",
+  triggerClassName,
   title,
   description,
   confirmLabel,
@@ -59,7 +61,7 @@ export function ConfirmAction({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant={triggerVariant} size={triggerSize}>
+        <Button variant={triggerVariant} size={triggerSize} className={triggerClassName}>
           {trigger}
         </Button>
       </DialogTrigger>
@@ -72,7 +74,7 @@ export function ConfirmAction({
           <DialogClose asChild>
             <Button variant="ghost">Not now</Button>
           </DialogClose>
-          <Button variant={destructive ? "destructive" : "default"} onClick={confirm} disabled={pending}>
+          <Button variant={destructive ? "danger" : "primary"} onClick={confirm} disabled={pending}>
             {pending && <Loader2 className="animate-spin" />}
             {confirmLabel}
           </Button>

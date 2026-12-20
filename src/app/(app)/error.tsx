@@ -17,7 +17,7 @@ export default function AppError({ error, retry }: { error: unknown; retry: () =
         <TriangleAlert className="size-7" />
       </span>
       <div className="space-y-2">
-        <h1 className="font-heading text-2xl font-bold">Something went wrong</h1>
+        <h1 className="font-heading text-2xl font-semibold">Something went wrong</h1>
         <p className="text-muted-foreground">
           This page didn’t load properly. Try again, and if it keeps happening, let an organizer know.
         </p>
@@ -28,7 +28,7 @@ export default function AppError({ error, retry }: { error: unknown; retry: () =
           <RotateCcw />
           Try again
         </Button>
-        <Button asChild variant="outline">
+        <Button asChild variant="secondary">
           <Link href="/dashboard">Go home</Link>
         </Button>
       </div>
