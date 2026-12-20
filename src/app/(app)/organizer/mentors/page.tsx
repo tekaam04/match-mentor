@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/page";
-import { formatDate, TopicChip } from "@/components/status";
+import { LocalDate } from "@/components/dates";
+import { TopicChip } from "@/components/status";
 import { requireRole } from "@/lib/dal";
 import { cn } from "@/lib/utils";
 import { listMentorsByStatus } from "@/server/mentoring";
@@ -64,7 +65,7 @@ async function MentorList({ searchParams }: { searchParams: Promise<Record<strin
                 <div className="space-y-1">
                   <h3 className="font-heading text-lg font-semibold">{m.user.name}</h3>
                   <p className="text-sm text-muted-foreground">
-                    {m.university ?? "University not given"} · {m.user.email} · joined {formatDate(m.user.createdAt)}
+                    {m.university ?? "University not given"} · {m.user.email} · joined <LocalDate date={m.user.createdAt} />
                   </p>
                 </div>
                 <ReviewButtons mentorId={m.userId} current={m.status} />

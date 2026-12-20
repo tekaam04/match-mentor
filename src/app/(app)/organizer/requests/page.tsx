@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/page";
-import { relativeDays, StatusBadge, TopicChip, UrgencyBadge } from "@/components/status";
+import { DeadlineText } from "@/components/dates";
+import { StatusBadge, TopicChip, UrgencyBadge } from "@/components/status";
 import { TabsNav } from "@/components/tabs-nav";
 import { requireRole } from "@/lib/dal";
 import { cn } from "@/lib/utils";
@@ -71,7 +72,7 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       {tab !== "open" && <StatusBadge status={r.status} />}
-                      <UrgencyBadge urgency={r.urgency} />
+                      <UrgencyBadge urgency={r.urgency} deadline={r.deadline} />
                       <TopicChip label={r.topic.label} />
                     </div>
                     <h3 className="mt-2 truncate font-heading text-lg font-semibold">{r.title}</h3>
@@ -80,7 +81,7 @@ async function Queue({ searchParams }: { searchParams: Promise<Record<string, st
                       {r.deadline && (
                         <span className="inline-flex items-center gap-1">
                           <CalendarDays className="size-4" />
-                          Deadline {relativeDays(r.deadline)}
+                          <DeadlineText deadline={r.deadline} />
                         </span>
                       )}
                       {r.match && r.match.status === "active" && <span>Mentor: {r.match.mentor.name}</span>}

@@ -6,7 +6,8 @@ import { Suspense } from "react";
 import { MatchTimeline } from "@/components/match-timeline";
 import { PageHeader, PageSkeleton } from "@/components/page";
 import { RequestDetails } from "@/components/request-details";
-import { formatDate, StatusBadge, TopicChip, UrgencyBadge } from "@/components/status";
+import { LocalDate } from "@/components/dates";
+import { StatusBadge, TopicChip, UrgencyBadge } from "@/components/status";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/dal";
@@ -46,7 +47,7 @@ async function OrganizerRequest({ params }: { params: Promise<{ id: string }> })
         description={
           <span className="flex flex-wrap items-center gap-2 pt-1">
             <StatusBadge status={request.status} />
-            <UrgencyBadge urgency={request.urgency} />
+            <UrgencyBadge urgency={request.urgency} deadline={request.deadline} />
             <TopicChip label={request.topic.label} />
           </span>
         }
@@ -61,7 +62,7 @@ async function OrganizerRequest({ params }: { params: Promise<{ id: string }> })
                   <div>
                     <p className="font-semibold">Matched with {activeMatch.mentor.name}</p>
                     <p className="text-sm text-muted-foreground">
-                      Since {formatDate(activeMatch.matchedAt)} ·{" "}
+                      Since <LocalDate date={activeMatch.matchedAt} /> ·{" "}
                       <a href={`mailto:${activeMatch.mentor.email}`} className="underline-offset-4 hover:underline">
                         {activeMatch.mentor.email}
                       </a>

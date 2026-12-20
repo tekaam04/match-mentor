@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/page";
-import { relativeDays, StatusBadge, TopicChip, UrgencyBadge } from "@/components/status";
+import { DeadlineText } from "@/components/dates";
+import { StatusBadge, TopicChip, UrgencyBadge } from "@/components/status";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/dal";
 import { listMyRequests, type StudentRequest } from "@/server/requests";
@@ -72,7 +73,7 @@ function RequestList({ requests, empty }: { requests: StudentRequest[]; empty?: 
           >
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={r.status} />
-              <UrgencyBadge urgency={r.urgency} />
+              <UrgencyBadge urgency={r.urgency} deadline={r.deadline} />
               <TopicChip label={r.topic.label} />
             </div>
             <h3 className="mt-3 font-heading text-lg font-semibold">{r.title}</h3>
@@ -94,7 +95,7 @@ function RequestList({ requests, empty }: { requests: StudentRequest[]; empty?: 
               {r.deadline && (
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarDays className="size-4" />
-                  Deadline {relativeDays(r.deadline)}
+                  <DeadlineText deadline={r.deadline} />
                 </span>
               )}
             </div>

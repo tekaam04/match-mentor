@@ -46,7 +46,7 @@ async function MentorRequest({ params }: { params: Promise<{ id: string }> }) {
         description={
           <span className="flex flex-wrap items-center gap-2 pt-1">
             {request.status !== "open" && <StatusBadge status={request.status} />}
-            <UrgencyBadge urgency={request.urgency} />
+            <UrgencyBadge urgency={request.urgency} deadline={request.deadline} />
             <TopicChip label={request.topic.label} />
           </span>
         }

@@ -1,6 +1,7 @@
 import { CalendarDays, Clock, GraduationCap, MessageCircle } from "lucide-react";
 import type { MeetingFormat, Urgency } from "@/generated/prisma/enums";
-import { FORMAT_LABELS, formatDate, relativeDays, URGENCY_LABELS } from "@/components/status";
+import { DeadlineText, LocalDate } from "@/components/dates";
+import { FORMAT_LABELS, URGENCY_LABELS } from "@/components/status";
 
 type Details = {
   description: string;
@@ -18,7 +19,7 @@ export function RequestDetails({ request }: { request: Details }) {
     {
       icon: <CalendarDays />,
       label: "Deadline",
-      value: request.deadline ? `${formatDate(request.deadline)} (${relativeDays(request.deadline)})` : "No fixed deadline",
+      value: request.deadline ? <DeadlineText deadline={request.deadline} withDate /> : "No fixed deadline",
     },
     { icon: <Clock />, label: "Urgency", value: URGENCY_LABELS[request.urgency] },
     { icon: <MessageCircle />, label: "Format", value: FORMAT_LABELS[request.format] },
@@ -49,7 +50,7 @@ export function RequestDetails({ request }: { request: Details }) {
           </div>
         )}
       </dl>
-      <p className="text-xs text-muted-foreground">Posted {formatDate(request.createdAt)}</p>
+      <p className="text-xs text-muted-foreground">Posted <LocalDate date={request.createdAt} /></p>
     </div>
   );
 }

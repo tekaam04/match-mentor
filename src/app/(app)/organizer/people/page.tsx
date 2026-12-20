@@ -2,7 +2,8 @@ import { Search, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/page";
-import { formatDate } from "@/components/status";
+import { LocalDate } from "@/components/dates";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -59,7 +60,7 @@ async function People({ searchParams }: { searchParams: Promise<Record<string, s
                     <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
                       {ROLE_LABELS[i.role]}
                     </span>
-                    <span className="text-muted-foreground">expires {formatDate(i.expiresAt)}</span>
+                    <span className="text-muted-foreground">expires <LocalDate date={i.expiresAt} /></span>
                     {(isAdmin || i.role === "student" || i.role === "mentor") && <RevokeInviteButton id={i.id} />}
                   </li>
                 ))}
@@ -129,7 +130,7 @@ function PersonRow({ person: p, editable }: { person: Person; editable: boolean 
         <p className="truncate text-sm text-muted-foreground">{p.email}</p>
       </div>
       <p className="text-xs text-muted-foreground sm:w-48 sm:text-right">
-        {notes.length ? notes.join(" · ") : `Joined ${formatDate(p.createdAt)}`}
+        {notes.length ? notes.join(" · ") : <>Joined <LocalDate date={p.createdAt} /></>}
       </p>
       {editable ? (
         <RoleSelect userId={p.id} role={p.role} name={p.name || p.email} />

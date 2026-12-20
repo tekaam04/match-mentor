@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/page";
-import { relativeDays, StatusBadge, TopicChip, UrgencyBadge } from "@/components/status";
+import { DeadlineText } from "@/components/dates";
+import { StatusBadge, TopicChip, UrgencyBadge } from "@/components/status";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/dal";
 import { cn } from "@/lib/utils";
@@ -127,7 +128,7 @@ function FeedItem({ request: r }: { request: FeedRequest }) {
       >
         <div className="flex flex-wrap items-center gap-2">
           <TopicChip label={r.topic.label} />
-          <UrgencyBadge urgency={r.urgency} />
+          <UrgencyBadge urgency={r.urgency} deadline={r.deadline} />
           {r.status !== "open" && <StatusBadge status={r.status} />}
           {mine && (
             <span
@@ -149,7 +150,7 @@ function FeedItem({ request: r }: { request: FeedRequest }) {
           {r.deadline && (
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="size-4" />
-              Deadline {relativeDays(r.deadline)}
+              <DeadlineText deadline={r.deadline} />
             </span>
           )}
           <span className="inline-flex items-center gap-1.5">

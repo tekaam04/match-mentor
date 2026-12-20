@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/page";
-import { formatDate, TopicChip } from "@/components/status";
+import { LocalDate } from "@/components/dates";
+import { TopicChip } from "@/components/status";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/dal";
 import { cn } from "@/lib/utils";
@@ -64,7 +65,7 @@ async function Matches() {
               </div>
               <h3 className="mt-2 truncate font-heading text-lg font-semibold">{m.request.title}</h3>
               <p className="text-sm text-muted-foreground">
-                {m.request.student.name} · matched {formatDate(m.matchedAt)}
+                {m.request.student.name} · matched <LocalDate date={m.matchedAt} />
               </p>
             </div>
           </Link>

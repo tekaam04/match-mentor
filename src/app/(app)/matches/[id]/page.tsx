@@ -6,7 +6,8 @@ import { ConfirmAction } from "@/components/confirm-action";
 import { MatchTimeline } from "@/components/match-timeline";
 import { PageHeader, PageSkeleton } from "@/components/page";
 import { RequestDetails } from "@/components/request-details";
-import { formatDate, TopicChip } from "@/components/status";
+import { LocalDate } from "@/components/dates";
+import { TopicChip } from "@/components/status";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/dal";
 import { cn } from "@/lib/utils";
@@ -60,7 +61,7 @@ async function Match({ params }: { params: Promise<{ id: string }> }) {
           <span className="flex flex-wrap items-center gap-2 pt-1">
             <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", status.className)}>{status.label}</span>
             <TopicChip label={request.topic.label} />
-            <span className="text-sm">Matched {formatDate(match.matchedAt)}</span>
+            <span className="text-sm">Matched <LocalDate date={match.matchedAt} /></span>
           </span>
         }
         actions={
