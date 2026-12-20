@@ -63,3 +63,14 @@ export function formatDate(date: Date, timeZone?: string) {
 export function formatDateTime(date: Date, timeZone?: string) {
   return date.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone });
 }
+
+/** "just now", "2 hours ago", "3 days ago": how long since a moment. */
+export function formatTimeAgo(date: Date, now = new Date()) {
+  const minutes = Math.round((now.getTime() - date.getTime()) / 60_000);
+  if (minutes < 1) return "just now";
+  const rtf = new Intl.RelativeTimeFormat("en-US", { numeric: "auto" });
+  if (minutes < 60) return rtf.format(-minutes, "minute");
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return rtf.format(-hours, "hour");
+  return rtf.format(-Math.round(hours / 24), "day");
+}

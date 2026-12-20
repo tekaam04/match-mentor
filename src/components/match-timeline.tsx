@@ -1,5 +1,5 @@
 import type { MatchEventType } from "@/generated/prisma/enums";
-import { LocalDate } from "@/components/dates";
+import { LocalDate } from "@/components/local-time";
 import { cn } from "@/lib/utils";
 
 const LABELS: Record<MatchEventType, string> = {

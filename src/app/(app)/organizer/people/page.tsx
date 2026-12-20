@@ -2,7 +2,7 @@ import { Search, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/page";
-import { LocalDate } from "@/components/dates";
+import { LocalDate } from "@/components/local-time";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";

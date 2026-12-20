@@ -6,7 +6,7 @@ import { ConfirmAction } from "@/components/confirm-action";
 import { MatchTimeline } from "@/components/match-timeline";
 import { PageHeader, PageSkeleton } from "@/components/page";
 import { RequestDetails } from "@/components/request-details";
-import { LocalDate } from "@/components/dates";
+import { LocalDate } from "@/components/local-time";
 import { TopicChip } from "@/components/status";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/dal";

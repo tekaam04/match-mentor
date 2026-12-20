@@ -1,6 +1,6 @@
 import { CalendarDays, Clock, GraduationCap, MessageCircle } from "lucide-react";
 import type { MeetingFormat, Urgency } from "@/generated/prisma/enums";
-import { DeadlineText, LocalDate } from "@/components/dates";
+import { DeadlineText, LocalDate } from "@/components/local-time";
 import { FORMAT_LABELS, URGENCY_LABELS } from "@/components/status";
 
 type Details = {

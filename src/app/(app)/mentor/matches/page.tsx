@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/page";
-import { LocalDate } from "@/components/dates";
+import { LocalDate } from "@/components/local-time";
 import { TopicChip } from "@/components/status";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/dal";

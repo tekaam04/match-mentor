@@ -19,7 +19,7 @@ export function StatusBadge({ status }: { status: RequestStatus }) {
   return <Badge variant={s.tone}>{s.label}</Badge>;
 }
 
-export { UrgencyBadge } from "@/components/dates";
+export { UrgencyBadge } from "@/components/local-time";
 
 export const URGENCY_LABELS: Record<Urgency, string> = { low: "Not urgent", normal: "Soon", high: "Urgent" };
 

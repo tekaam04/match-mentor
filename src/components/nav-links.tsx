@@ -40,7 +40,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
   const active = activeHref(items, pathname);
 
   return (
-    <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+    <nav aria-label="Main" className="hidden self-stretch md:flex md:gap-1">
       {items
         .filter((item) => !item.phoneOnly)
         .map((item) => (
@@ -49,8 +49,8 @@ export function NavLinks({ items }: { items: NavItem[] }) {
             href={item.href}
             aria-current={item.href === active ? "page" : undefined}
             className={cn(
-              "inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-              item.href === active && "bg-secondary text-secondary-foreground hover:bg-secondary",
+              "-mb-px inline-flex items-center gap-2 border-b-3 border-transparent px-3.5 text-sm font-semibold text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
+              item.href === active && "border-primary text-foreground",
             )}
           >
             {item.label}

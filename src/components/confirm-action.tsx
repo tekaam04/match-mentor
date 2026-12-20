@@ -22,6 +22,7 @@ type Props = {
   trigger: React.ReactNode;
   triggerVariant?: React.ComponentProps<typeof Button>["variant"];
   triggerSize?: React.ComponentProps<typeof Button>["size"];
+  triggerClassName?: string;
   title: string;
   description: React.ReactNode;
   confirmLabel: string;
@@ -34,6 +35,7 @@ export function ConfirmAction({
   trigger,
   triggerVariant = "primary",
   triggerSize = "default",
+  triggerClassName,
   title,
   description,
   confirmLabel,
@@ -59,7 +61,7 @@ export function ConfirmAction({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant={triggerVariant} size={triggerSize}>
+        <Button variant={triggerVariant} size={triggerSize} className={triggerClassName}>
           {trigger}
         </Button>
       </DialogTrigger>

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/page";
-import { DeadlineText } from "@/components/dates";
+import { DeadlineText } from "@/components/local-time";
 import { StatusBadge, TopicChip, UrgencyBadge } from "@/components/status";
 import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/dal";

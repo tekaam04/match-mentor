@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { daysUntilDeadline, describeDeadline, formatDate, formatDateTime, formatDeadlineDate, isDeadlinePassed } from "./dates";
+import {
+  daysUntilDeadline,
+  describeDeadline,
+  formatDate,
+  formatDateTime,
+  formatDeadlineDate,
+  formatTimeAgo,
+  isDeadlinePassed,
+} from "./dates";
 
 const deadline = (ymd: string) => new Date(`${ymd}T00:00:00Z`);
 
@@ -45,5 +53,16 @@ describe("formatting", () => {
     expect(formatDate(matchedAt, "America/New_York")).toBe("Dec 19, 2026");
     expect(formatDate(matchedAt, "Africa/Addis_Ababa")).toBe("Dec 20, 2026");
     expect(formatDateTime(matchedAt, "America/New_York")).toBe("Dec 19, 6:48 PM");
+  });
+});
+
+describe("formatTimeAgo", () => {
+  const now = new Date("2026-12-20T12:00:00Z");
+  it("rounds to minutes, hours, then days", () => {
+    expect(formatTimeAgo(new Date("2026-12-20T11:59:45Z"), now)).toBe("just now");
+    expect(formatTimeAgo(new Date("2026-12-20T11:30:00Z"), now)).toBe("30 minutes ago");
+    expect(formatTimeAgo(new Date("2026-12-20T10:00:00Z"), now)).toBe("2 hours ago");
+    expect(formatTimeAgo(new Date("2026-12-19T12:00:00Z"), now)).toBe("yesterday");
+    expect(formatTimeAgo(new Date("2026-12-15T12:00:00Z"), now)).toBe("5 days ago");
   });
 });
