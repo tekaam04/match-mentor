@@ -33,7 +33,7 @@ export function MatchButton({
 }) {
   if (disabled) {
     return (
-      <Button size="sm" variant="outline" disabled>
+      <Button variant="secondary" disabled>
         No free spots
       </Button>
     );
@@ -47,7 +47,6 @@ export function MatchButton({
           Match
         </>
       }
-      triggerSize="sm"
       title={`Match ${studentName} with ${mentorName}?`}
       description="We'll email both of them with each other's contact details so they can start."
       confirmLabel="Confirm match"
@@ -70,7 +69,7 @@ export function ReassignButton({
 }) {
   if (disabled) {
     return (
-      <Button size="sm" variant="outline" disabled>
+      <Button variant="secondary" disabled>
         No free spots
       </Button>
     );
@@ -84,8 +83,7 @@ export function ReassignButton({
           Move here
         </>
       }
-      triggerVariant="outline"
-      triggerSize="sm"
+      triggerVariant="secondary"
       title={`Move this match to ${mentorName}?`}
       description={`${currentMentorName} will be told the match has moved, and ${mentorName} and the student will get each other's contact details.`}
       confirmLabel="Move match"
@@ -102,7 +100,7 @@ export function CancelMatchButton({ matchId }: { matchId: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">
+        <Button variant="secondary">
           <Link2Off />
           End match
         </Button>
@@ -139,7 +137,7 @@ export function CancelMatchButton({ matchId }: { matchId: string }) {
                 Keep the match
               </Button>
             </DialogClose>
-            <SubmitButton pending={pending} pendingLabel="Ending…" variant="destructive">
+            <SubmitButton pending={pending} pendingLabel="Ending…" variant="danger">
               End match
             </SubmitButton>
           </DialogFooter>

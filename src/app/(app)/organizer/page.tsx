@@ -89,7 +89,7 @@ async function OrganizerHomeContent() {
         description="How the pilot is going."
         actions={
           analyticsEnabled() && (
-            <Button asChild variant="outline">
+            <Button asChild variant="secondary">
               <a href="/organizer/export" download>
                 <Download />
                 Export CSV

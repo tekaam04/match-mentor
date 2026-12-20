@@ -56,7 +56,7 @@ export function ResponsePanel({ requestId, isOpen, atCapacity, current }: Props)
             </div>
           </div>
           {isOpen && (
-            <Button variant="outline" size="sm" onClick={withdraw} disabled={withdrawing}>
+            <Button variant="secondary" onClick={withdraw} disabled={withdrawing}>
               {withdrawing ? "Withdrawing…" : interested ? "Withdraw my offer" : "Undo pass"}
             </Button>
           )}
@@ -104,7 +104,7 @@ export function ResponsePanel({ requestId, isOpen, atCapacity, current }: Props)
             >
               I can help
             </SubmitButton>
-            <Button type="submit" name="kind" value="passed" variant="outline" size="lg" disabled={pending}>
+            <Button type="submit" name="kind" value="passed" variant="secondary" size="lg" disabled={pending}>
               Not for me
             </Button>
           </div>

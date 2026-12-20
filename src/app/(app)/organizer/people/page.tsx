@@ -88,7 +88,7 @@ async function People({ searchParams }: { searchParams: Promise<Record<string, s
               </option>
             ))}
           </select>
-          <Button type="submit" variant="outline" className="h-10">
+          <Button type="submit" variant="secondary" className="h-10">
             Search
           </Button>
         </form>

@@ -28,7 +28,7 @@ export default function AppError({ error, retry }: { error: unknown; retry: () =
           <RotateCcw />
           Try again
         </Button>
-        <Button asChild variant="outline">
+        <Button asChild variant="secondary">
           <Link href="/dashboard">Go home</Link>
         </Button>
       </div>

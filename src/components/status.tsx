@@ -1,45 +1,37 @@
 import type { MeetingFormat, RequestStatus, Urgency } from "@/generated/prisma/enums";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
-const STATUS: Record<RequestStatus, { label: string; className: string }> = {
-  draft: { label: "Draft", className: "bg-muted text-muted-foreground" },
-  open: { label: "Open", className: "bg-secondary text-secondary-foreground" },
-  matched: { label: "Matched", className: "bg-success/15 text-success" },
-  in_progress: { label: "In progress", className: "bg-warning/20 text-highlight-foreground dark:text-warning" },
-  completed: { label: "Completed", className: "bg-success/15 text-success" },
-  cancelled: { label: "Cancelled", className: "bg-muted text-muted-foreground line-through decoration-1" },
+type Tone = "neutral" | "primary" | "success" | "warning" | "danger";
+
+/** Gray for plain states, green once a mentor is matched. Indigo is kept for actions and selection. */
+const STATUS: Record<RequestStatus, { label: string; tone: Tone }> = {
+  draft: { label: "Draft", tone: "neutral" },
+  open: { label: "Open", tone: "neutral" },
+  matched: { label: "Matched", tone: "success" },
+  in_progress: { label: "In progress", tone: "success" },
+  completed: { label: "Completed", tone: "neutral" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
 };
 
 export function StatusBadge({ status }: { status: RequestStatus }) {
   const s = STATUS[status];
-  return (
-    <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold", s.className)}>
-      {s.label}
-    </span>
-  );
+  return <Badge variant={s.tone}>{s.label}</Badge>;
 }
 
 export const URGENCY_LABELS: Record<Urgency, string> = { low: "Not urgent", normal: "Soon", high: "Urgent" };
 
-export function UrgencyBadge({ urgency }: { urgency: Urgency }) {
-  if (urgency === "normal") return null;
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
-        urgency === "high" ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground",
-      )}
-    >
-      {URGENCY_LABELS[urgency]}
-    </span>
-  );
+/** Only "Urgent" earns a badge; a request whose deadline has passed is never shown as urgent. */
+export function UrgencyBadge({ urgency, deadlinePassed = false }: { urgency: Urgency; deadlinePassed?: boolean }) {
+  if (urgency !== "high" || deadlinePassed) return null;
+  return <Badge variant="danger">{URGENCY_LABELS[urgency]}</Badge>;
 }
 
 export const FORMAT_LABELS: Record<MeetingFormat, string> = { chat: "Chat", call: "Video / phone call", in_person: "In person" };
 
 export function TopicChip({ label, className }: { label: string; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center rounded-full border bg-card px-2.5 py-0.5 text-xs font-semibold", className)}>
+    <span className={cn("inline-flex items-center rounded-full border bg-card px-2.5 py-1 text-xs font-semibold text-muted-foreground", className)}>
       {label}
     </span>
   );

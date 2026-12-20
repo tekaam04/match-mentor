@@ -58,7 +58,7 @@ export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
           We sent a sign-in link to <strong className="text-foreground">{status.email}</strong>. It expires in 15
           minutes.
         </p>
-        <Button variant="link" size="sm" onClick={() => setStatus({ kind: "idle" })}>
+        <Button variant="link" onClick={() => setStatus({ kind: "idle" })}>
           Use a different email
         </Button>
       </div>
@@ -74,7 +74,7 @@ export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
       )}
       {googleEnabled && (
         <>
-          <Button type="button" variant="outline" size="lg" onClick={signInWithGoogle} className="w-full">
+          <Button type="button" variant="secondary" size="lg" onClick={signInWithGoogle} className="w-full">
             <GoogleIcon />
             Continue with Google
           </Button>

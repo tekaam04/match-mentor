@@ -70,7 +70,7 @@ export function OnboardingForm({
   const isMentor = path === "mentor";
   return (
     <div className="space-y-6">
-      <Button variant="ghost" size="sm" onClick={() => setPath(null)} className="-ml-2 text-muted-foreground">
+      <Button variant="ghost" onClick={() => setPath(null)} className="-ml-2 text-muted-foreground">
         <ArrowLeft />
         Back
       </Button>

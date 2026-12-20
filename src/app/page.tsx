@@ -76,7 +76,7 @@ export default function Home() {
                     <ArrowRight />
                   </Link>
                 </Button>
-                <Button asChild size="lg" variant="outline" className="h-12 px-6 text-base">
+                <Button asChild size="lg" variant="secondary" className="h-12 px-6 text-base">
                   <Link href="/sign-in">Become a mentor</Link>
                 </Button>
               </div>

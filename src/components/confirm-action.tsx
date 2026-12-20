@@ -32,7 +32,7 @@ type Props = {
 export function ConfirmAction({
   action,
   trigger,
-  triggerVariant = "default",
+  triggerVariant = "primary",
   triggerSize = "default",
   title,
   description,
@@ -72,7 +72,7 @@ export function ConfirmAction({
           <DialogClose asChild>
             <Button variant="ghost">Not now</Button>
           </DialogClose>
-          <Button variant={destructive ? "destructive" : "default"} onClick={confirm} disabled={pending}>
+          <Button variant={destructive ? "danger" : "primary"} onClick={confirm} disabled={pending}>
             {pending && <Loader2 className="animate-spin" />}
             {confirmLabel}
           </Button>

@@ -37,7 +37,7 @@ export function CancelRequestButton({ id }: { id: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">Cancel request</Button>
+        <Button variant="secondary">Cancel request</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -50,7 +50,7 @@ export function CancelRequestButton({ id }: { id: string }) {
           <DialogClose asChild>
             <Button variant="ghost">Keep it</Button>
           </DialogClose>
-          <Button variant="destructive" onClick={cancel} disabled={pending}>
+          <Button variant="danger" onClick={cancel} disabled={pending}>
             {pending ? "Cancelling…" : "Yes, cancel"}
           </Button>
         </DialogFooter>

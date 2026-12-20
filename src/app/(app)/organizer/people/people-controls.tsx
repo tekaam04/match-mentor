@@ -62,7 +62,6 @@ export function RevokeInviteButton({ id }: { id: string }) {
   return (
     <Button
       variant="ghost"
-      size="sm"
       disabled={pending}
       onClick={() =>
         startTransition(async () => {

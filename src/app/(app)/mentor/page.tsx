@@ -169,7 +169,7 @@ function ApprovalStatus({ status }: { status: "pending" | "rejected" }) {
         icon={status === "pending" ? <Clock /> : <XCircle />}
         title={status === "pending" ? "Your mentor profile is under review" : "Your mentor application wasn't approved"}
         action={
-          <Button asChild variant="outline">
+          <Button asChild variant="secondary">
             <Link href="/mentor/profile">{status === "pending" ? "Review your profile" : "Update your profile"}</Link>
           </Button>
         }

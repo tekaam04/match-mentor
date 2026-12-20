@@ -20,13 +20,13 @@ export function ReviewButtons({ mentorId, current }: { mentorId: string; current
   return (
     <div className="flex gap-2">
       {current !== "rejected" && (
-        <Button variant="outline" size="sm" onClick={() => review("rejected")} disabled={pending}>
+        <Button variant="secondary" onClick={() => review("rejected")} disabled={pending}>
           <X />
           {current === "approved" ? "Revoke" : "Decline"}
         </Button>
       )}
       {current !== "approved" && (
-        <Button size="sm" onClick={() => review("approved")} disabled={pending}>
+        <Button onClick={() => review("approved")} disabled={pending}>
           <Check />
           Approve
         </Button>
