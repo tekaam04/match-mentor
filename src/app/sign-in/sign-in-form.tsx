@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Mail, MailCheck } from "lucide-react";
+import { Loader2, MailCheck } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -78,15 +78,15 @@ export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
             <GoogleIcon />
             Continue with Google
           </Button>
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <Separator className="flex-1" />
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            <Separator className="flex-1 bg-input" />
             or use your email
-            <Separator className="flex-1" />
+            <Separator className="flex-1 bg-input" />
           </div>
         </>
       )}
-      <form onSubmit={sendMagicLink} className="flex flex-col gap-3">
-        <div className="space-y-2">
+      <form onSubmit={sendMagicLink} className="flex flex-col gap-5">
+        <div className="space-y-1.5">
           <Label htmlFor="email" className="font-semibold">
             Email
           </Label>
@@ -98,11 +98,10 @@ export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="h-11"
           />
         </div>
         <Button type="submit" size="lg" disabled={status.kind === "sending"} className="w-full">
-          {status.kind === "sending" ? <Loader2 className="animate-spin" /> : <Mail />}
+          {status.kind === "sending" && <Loader2 className="animate-spin" />}
           {status.kind === "sending" ? "Sending…" : "Email me a sign-in link"}
         </Button>
         {status.kind === "error" && <p className="text-sm text-destructive">{status.message}</p>}
