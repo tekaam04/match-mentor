@@ -6,6 +6,7 @@ import {
   formatDateTime,
   formatDeadlineDate,
   formatTimeAgo,
+  formatWaited,
   isDeadlinePassed,
 } from "./dates";
 
@@ -64,5 +65,17 @@ describe("formatTimeAgo", () => {
     expect(formatTimeAgo(new Date("2026-12-20T10:00:00Z"), now)).toBe("2 hours ago");
     expect(formatTimeAgo(new Date("2026-12-19T12:00:00Z"), now)).toBe("yesterday");
     expect(formatTimeAgo(new Date("2026-12-15T12:00:00Z"), now)).toBe("5 days ago");
+    expect(formatTimeAgo(new Date("2026-11-29T12:00:00Z"), now)).toBe("3 weeks ago");
+    expect(formatTimeAgo(new Date("2026-10-20T12:00:00Z"), now)).toBe("2 months ago");
+  });
+});
+
+describe("formatWaited", () => {
+  const now = new Date("2026-12-20T12:00:00Z");
+  it("says how long, in the largest sensible unit", () => {
+    expect(formatWaited(new Date("2026-12-20T08:00:00Z"), now)).toBe("less than a day");
+    expect(formatWaited(new Date("2026-12-19T12:00:00Z"), now)).toBe("1 day");
+    expect(formatWaited(new Date("2026-12-01T12:00:00Z"), now)).toBe("2 weeks");
+    expect(formatWaited(new Date("2026-10-20T12:00:00Z"), now)).toBe("2 months");
   });
 });

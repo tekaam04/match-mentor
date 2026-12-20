@@ -1,12 +1,20 @@
 "use client";
 
-import { Check, X } from "lucide-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { reviewMentorAction } from "../actions";
 
-export function ReviewButtons({ mentorId, current }: { mentorId: string; current: "pending" | "approved" | "rejected" }) {
+/** Decline (secondary) and Approve (the one primary). Full width on phones. */
+export function ReviewButtons({
+  mentorId,
+  firstName,
+  current,
+}: {
+  mentorId: string;
+  firstName: string;
+  current: "pending" | "approved" | "rejected";
+}) {
   const [pending, startTransition] = useTransition();
 
   function review(decision: "approved" | "rejected") {
@@ -18,17 +26,19 @@ export function ReviewButtons({ mentorId, current }: { mentorId: string; current
   }
 
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-col-reverse gap-2 sm:flex-row *:max-sm:h-12 *:max-sm:w-full">
       {current !== "rejected" && (
         <Button variant="secondary" onClick={() => review("rejected")} disabled={pending}>
-          <X />
-          {current === "approved" ? "Revoke" : "Decline"}
+          {current === "approved" ? "Revoke approval" : "Decline"}
         </Button>
       )}
       {current !== "approved" && (
-        <Button onClick={() => review("approved")} disabled={pending}>
-          <Check />
-          Approve
+        <Button
+          variant={current === "rejected" ? "secondary" : "primary"}
+          onClick={() => review("approved")}
+          disabled={pending}
+        >
+          Approve {firstName}
         </Button>
       )}
     </div>

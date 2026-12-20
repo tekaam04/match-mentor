@@ -123,6 +123,15 @@ export async function listMentorsByStatus(actor: Actor, status: "pending" | "app
   });
 }
 
+/** How many mentors are in each review state, for the Mentors tabs. */
+export async function mentorStatusCounts(actor: Actor) {
+  assertRole(actor, "organizer");
+  const rows = await db.mentorProfile.groupBy({ by: ["status"], where: { user: { role: "mentor" } }, _count: true });
+  const counts = { pending: 0, approved: 0, rejected: 0 };
+  for (const r of rows) counts[r.status] = r._count;
+  return counts;
+}
+
 export async function reviewMentor(actor: Actor, mentorId: string, raw: { decision: string }) {
   assertRole(actor, "organizer");
   const { decision } = parse(mentorReviewSchema, raw);

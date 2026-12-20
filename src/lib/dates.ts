@@ -77,5 +77,18 @@ export function formatTimeAgo(date: Date, now = new Date()) {
   if (minutes < 60) return rtf.format(-minutes, "minute");
   const hours = Math.round(minutes / 60);
   if (hours < 24) return rtf.format(-hours, "hour");
-  return rtf.format(-Math.round(hours / 24), "day");
+  const days = Math.round(hours / 24);
+  if (days < 14) return rtf.format(-days, "day");
+  if (days < 60) return rtf.format(-Math.floor(days / 7), "week");
+  return rtf.format(-Math.floor(days / 30), "month");
+}
+
+/** How long something has been waiting, as a phrase: "3 days", "2 weeks", "2 months". */
+export function formatWaited(since: Date, now = new Date()) {
+  const days = Math.floor((now.getTime() - since.getTime()) / 86_400_000);
+  const n = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"}`;
+  if (days < 1) return "less than a day";
+  if (days < 14) return n(days, "day");
+  if (days < 60) return n(Math.floor(days / 7), "week");
+  return n(Math.floor(days / 30), "month");
 }

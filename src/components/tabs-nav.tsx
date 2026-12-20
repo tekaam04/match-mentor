@@ -8,7 +8,7 @@ export function TabsNav({
   active,
 }: {
   label: string;
-  items: { href: string; label: string; count?: number; key: string }[];
+  items: { href: string; label: string; short?: string; count?: number; key: string }[];
   active: string;
 }) {
   return (
@@ -23,7 +23,14 @@ export function TabsNav({
             t.key === active && "bg-card text-foreground shadow-xs",
           )}
         >
-          {t.label}
+          {t.short ? (
+            <>
+              <span className="sm:hidden">{t.short}</span>
+              <span className="max-sm:hidden">{t.label}</span>
+            </>
+          ) : (
+            t.label
+          )}
           {t.count !== undefined && (
             <span
               className={cn(
