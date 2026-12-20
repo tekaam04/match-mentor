@@ -267,7 +267,18 @@ export async function listMyMatches(actor: Actor) {
   assertRole(actor, "mentor");
   return db.match.findMany({
     where: { mentorId: actor.id, status: { in: ["active", "completed"] } },
-    include: { request: { select: { id: true, title: true, topic: { select: { label: true } }, student: { select: { name: true } } } } },
+    include: {
+      request: {
+        select: {
+          id: true,
+          title: true,
+          format: true,
+          availability: true,
+          topic: { select: { label: true } },
+          student: { select: { name: true, email: true } },
+        },
+      },
+    },
     orderBy: [{ status: "asc" }, { matchedAt: "desc" }],
   });
 }
