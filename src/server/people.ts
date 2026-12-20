@@ -89,11 +89,12 @@ export async function wasInvitedAsMentor(email: string) {
 
 // ─── People ──────────────────────────────────────────────────────────────────
 
-export async function listPeople(actor: Actor, opts: { q?: string; role?: Role } = {}) {
+export async function listPeople(actor: Actor, opts: { q?: string; role?: Role; roles?: Role[] } = {}) {
   assertRole(actor, "organizer");
   const q = opts.q?.trim();
+  const roles = opts.roles ?? (opts.role ? [opts.role] : undefined);
   const where: Prisma.UserWhereInput = {
-    ...(opts.role ? { role: opts.role } : {}),
+    ...(roles ? { role: { in: roles } } : {}),
     ...(q
       ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }] }
       : {}),
@@ -113,6 +114,11 @@ export async function listPeople(actor: Actor, opts: { q?: string; role?: Role }
     orderBy: { createdAt: "desc" },
     take: 500,
   });
+}
+
+export async function countPeople(actor: Actor) {
+  assertRole(actor, "organizer");
+  return db.user.count();
 }
 
 export type Person = Awaited<ReturnType<typeof listPeople>>[number];
