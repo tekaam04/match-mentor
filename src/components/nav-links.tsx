@@ -1,6 +1,6 @@
 "use client";
 
-import { Handshake, Inbox, LayoutGrid, List, PlusCircle, User, Users, type LucideIcon } from "lucide-react";
+import { Inbox, LayoutGrid, List, PlusCircle, User, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,6 @@ const ICONS = {
   plus: PlusCircle,
   user: User,
   users: Users,
-  handshake: Handshake,
   grid: LayoutGrid,
   inbox: Inbox,
 } satisfies Record<string, LucideIcon>;

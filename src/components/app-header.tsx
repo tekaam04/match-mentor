@@ -18,8 +18,8 @@ async function navFor(user: CurrentUser): Promise<NavItem[]> {
       ];
     case "mentor":
       return [
-        { href: "/mentor", label: "Open requests", short: "Requests", icon: "list" },
-        { href: "/mentor/matches", label: "My matches", short: "Matches", icon: "handshake" },
+        { href: "/mentor", label: "Open requests", icon: "inbox" },
+        { href: "/mentor/matches", label: "My matches", icon: "users" },
         { href: "/mentor/profile", label: "Profile", icon: "user" },
       ];
     case "organizer":
