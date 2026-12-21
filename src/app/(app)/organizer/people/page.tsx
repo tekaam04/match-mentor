@@ -41,6 +41,9 @@ type FilterKey = (typeof FILTERS)[number]["key"];
 
 const param = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
+/** Request states that mean a mentor was found. */
+const MATCHED = new Set<string>(["matched", "in_progress", "completed"]);
+
 type Status = { text: React.ReactNode; tone: "warning" | "success" | "muted" };
 
 function statusFor(p: Person): Status {
@@ -55,8 +58,11 @@ function statusFor(p: Person): Status {
     return { text: "Free for new matches", tone: "muted" };
   }
   if (p.role === "student") {
-    const n = p._count.requests;
-    return { text: n ? `${n} ${n === 1 ? "request" : "requests"}` : "No requests yet", tone: "muted" };
+    const n = p.requests.length;
+    if (!n) return { text: "No requests yet", tone: "muted" };
+    const matched = p.requests.filter((r) => MATCHED.has(r.status)).length;
+    const text = `${n} ${n === 1 ? "request" : "requests"}`;
+    return matched ? { text: `${text} · ${matched} matched`, tone: "success" } : { text, tone: "muted" };
   }
   return {
     text: (
