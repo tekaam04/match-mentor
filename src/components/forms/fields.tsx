@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { SelectedCount } from "./selected-count";
 
 type FieldProps = {
   id: string;
@@ -132,9 +133,12 @@ export function CheckboxPills({
 }: Omit<FieldProps, "children" | "id"> & { name: string; options: ChoiceOption[]; defaultValues?: string[] }) {
   return (
     <fieldset className="space-y-2" aria-describedby={describedBy(name, error, hint)}>
-      <legend className="flex items-center gap-2 text-sm font-semibold">
-        {label}
-        {optional && <span className="font-normal text-muted-foreground">(optional)</span>}
+      <legend className="flex w-full items-baseline gap-3 text-sm font-semibold">
+        <span>
+          {label}
+          {optional && <span className="ml-2 font-normal text-muted-foreground">(optional)</span>}
+        </span>
+        <SelectedCount name={name} initial={options.filter((o) => defaultValues.includes(o.value)).length} />
       </legend>
       <div className="flex flex-wrap gap-2 pt-1">
         {options.map((o) => (
