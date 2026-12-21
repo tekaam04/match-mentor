@@ -2,8 +2,9 @@ import { AlertCircle, CheckCircle2, Clock, Download, UserCheck } from "lucide-re
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { LocalDate } from "@/components/local-time";
+import { Greeting, LocalDate } from "@/components/local-time";
 import { PageHeader, PageSkeleton } from "@/components/page";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CurrentUser } from "@/lib/dal";
@@ -11,7 +12,7 @@ import { requireRole } from "@/lib/dal";
 import { formatDuration, formatPercent } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import { analyticsEnabled, getTopicBreakdown } from "@/server/analytics";
-import { getAttentionItems, getDashboardMetrics, STALE_AFTER_DAYS } from "@/server/metrics";
+import { getAttentionItems, getDashboardMetrics, getTopicsWithoutFreeMentor, STALE_AFTER_DAYS } from "@/server/metrics";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -30,7 +31,11 @@ export default function OrganizerHome() {
 async function OrganizerHomeContent() {
   const user = await requireRole("organizer");
   const now = new Date();
-  const [m, attention] = await Promise.all([getDashboardMetrics(user, now), getAttentionItems(user, now)]);
+  const [m, attention, uncovered] = await Promise.all([
+    getDashboardMetrics(user, now),
+    getAttentionItems(user, now),
+    getTopicsWithoutFreeMentor(user),
+  ]);
   const finished = m.completedMatches + m.endedMatches + m.staleMatches;
   const utilization = m.mentorUtilization ?? 0;
 
@@ -118,7 +123,7 @@ async function OrganizerHomeContent() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title={`Welcome back, ${user.name.split(" ")[0]}`}
+        title={<Greeting name={user.name.split(" ")[0]} />}
         description={
           <>
             <LocalDate date={now} /> ·{" "}
@@ -169,6 +174,27 @@ async function OrganizerHomeContent() {
         </h2>
         <NumberGrid items={headline} />
       </section>
+
+      {uncovered.length > 0 && (
+        <section aria-labelledby="uncovered" className="flex flex-wrap items-start gap-3 rounded-lg border bg-card p-5 sm:p-6">
+          <div className="min-w-60 flex-1 space-y-1">
+            <h2 id="uncovered" className="font-heading text-lg font-semibold">
+              Topics with no free mentor
+            </h2>
+            <p className="text-sm text-muted-foreground">Invite mentors for these before requests come in.</p>
+          </div>
+          <Button asChild variant="secondary" className="order-last w-full sm:order-none sm:w-auto">
+            <Link href="/organizer/people">Invite mentors</Link>
+          </Button>
+          <ul className="flex basis-full flex-wrap gap-2">
+            {uncovered.map((t) => (
+              <li key={t.id}>
+                <Badge variant="warning">{t.label}</Badge>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-labelledby="more" className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
