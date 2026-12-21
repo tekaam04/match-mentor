@@ -173,6 +173,36 @@ async function seedDemo(topics: { id: string; slug: string }[]) {
       },
     },
   });
+  // A finished match, so mentors' past matches and the feedback flow have data.
+  await db.mentorshipRequest.create({
+    data: {
+      studentId: yonas.id,
+      topicId: topic("visa-travel").id,
+      title: "Documents for my Canadian study permit",
+      description: "I have my offer from Toronto and want to check I have every document before I apply.",
+      targetUniversities: ["University of Toronto"],
+      urgency: "normal",
+      format: "chat",
+      status: "completed",
+      createdAt: daysFromNow(-30),
+      match: {
+        create: {
+          mentorId: mentor2.id,
+          organizerId: organizer.id,
+          status: "completed",
+          matchedAt: daysFromNow(-28),
+          completedAt: daysFromNow(-14),
+          events: {
+            create: [
+              { type: "created", actorId: organizer.id, createdAt: daysFromNow(-28) },
+              { type: "completed", actorId: mentor2.id, payload: { by: "mentor" }, createdAt: daysFromNow(-14) },
+            ],
+          },
+          feedback: { create: { authorId: yonas.id, rating: 5, comment: "Dawit went through my checklist with me and I applied the same week." } },
+        },
+      },
+    },
+  });
 }
 
 async function main() {
