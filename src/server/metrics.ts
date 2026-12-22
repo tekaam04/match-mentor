@@ -101,3 +101,26 @@ export async function getAttentionItems(actor: Actor, now = new Date()) {
   ]);
   return { staleMatches, waitingRequests };
 }
+
+/**
+ * Active topics where no approved mentor has room for another student, so the
+ * next request in them would wait. Organizers invite mentors for these early.
+ */
+export async function getTopicsWithoutFreeMentor(actor: Actor) {
+  assertRole(actor, "organizer");
+  const [topics, mentors] = await Promise.all([
+    db.topic.findMany({ where: { active: true }, select: { id: true, label: true }, orderBy: { sortOrder: "asc" } }),
+    db.mentorProfile.findMany({
+      where: { status: "approved" },
+      select: {
+        capacity: true,
+        topics: { select: { id: true } },
+        user: { select: { _count: { select: { mentorMatches: { where: { status: "active" } } } } } },
+      },
+    }),
+  ]);
+  const covered = new Set(
+    mentors.filter((m) => m.user._count.mentorMatches < m.capacity).flatMap((m) => m.topics.map((t) => t.id)),
+  );
+  return topics.filter((t) => !covered.has(t.id));
+}

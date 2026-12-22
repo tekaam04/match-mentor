@@ -123,3 +123,18 @@ export function DeadlinePassedBadge({ deadline }: { deadline: Date | null }) {
   if (!isDeadlinePassed(deadline, new Date(), timeZone)) return null;
   return <Badge variant="warning">Deadline passed</Badge>;
 }
+
+const greetingNow = () => {
+  const hour = new Date().getHours();
+  return hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 17 ? "Good afternoon" : "Good evening";
+};
+
+/** "Good evening, Olivia" by the viewer's clock; "Welcome back" until the browser knows the hour. */
+export function Greeting({ name }: { name: string }) {
+  const greeting = useSyncExternalStore(noSubscribe, greetingNow, () => "Welcome back");
+  return (
+    <>
+      {greeting}, {name}
+    </>
+  );
+}

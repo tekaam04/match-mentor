@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { ActionError } from "@/server/errors";
 import { cancelMatch, completeMatch, createMatch, submitFeedback } from "@/server/matching";
-import { getAttentionItems, getDashboardMetrics, STALE_AFTER_DAYS } from "@/server/metrics";
+import { getAttentionItems, getDashboardMetrics, getTopicsWithoutFreeMentor, STALE_AFTER_DAYS } from "@/server/metrics";
 import { resetDatabase } from "../support/db";
 import { createMentor, createOpenRequest, createStudent, createUser, seedTopics } from "../support/factories";
 
@@ -88,5 +88,24 @@ describe("getAttentionItems", () => {
     const items = await getAttentionItems(organizer);
     expect(items.waitingRequests.map((r) => r.id)).toEqual([old.id]);
     expect(items.staleMatches.map((s) => s.id)).toEqual([quiet.id]);
+  });
+});
+
+describe("getTopicsWithoutFreeMentor", () => {
+  it("lists topics where no approved mentor has room", async () => {
+    const organizer = await createUser("organizer");
+    const full = await createMentor({ capacity: 1, topics: ["essays", "sat"] });
+    await createMentor({ topics: ["sat"] }); // free: covers SAT
+    await createMentor({ status: "pending", topics: ["interviews"] }); // not approved: doesn't count
+    await createMatch(organizer, (await createOpenRequest(await createStudent())).id, full.id);
+
+    const labels = (await getTopicsWithoutFreeMentor(organizer)).map((t) => t.label);
+    expect(labels).toContain("Essays");
+    expect(labels).toContain("Admission & scholarship interviews");
+    expect(labels).not.toContain("SAT");
+  });
+
+  it("is organizer-only", async () => {
+    await expect(getTopicsWithoutFreeMentor(await createStudent())).rejects.toBeInstanceOf(ActionError);
   });
 });
